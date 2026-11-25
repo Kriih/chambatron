@@ -1,0 +1,90 @@
+{
+  "version": "1.1",
+  "generado_en": "2026-11-24",
+  "ofertas": [
+    {
+      "id": "job-011",
+      "cargo": "Desarrollador Mobile Flutter",
+      "empresa": "RutaViva Apps",
+      "modalidad": "Remoto",
+      "frecuencia_presencial": "100% remoto",
+      "ubicacion": "Remoto Chile",
+      "rango_salarial": {
+        "min": 1700000,
+        "max": 2200000,
+        "moneda": "CLP",
+        "periodo": "mensual",
+        "texto": "$1.700.000 - $2.200.000 CLP / mes"
+      },
+      "seniority": "Semi-Senior",
+      "tipo_oportunidad": "Trabajo",
+      "jornada": "Tiempo completo",
+      "estado_academico": "Indistinto",
+      "idioma_requerido": "Inglés técnico",
+      "duracion": "Indefinido",
+      "tags": ["Flutter", "Dart", "Firebase", "REST API", "Git"],
+      "nota_agente": "Nueva oferta del lote extra: aplicación en producción con más de 80 mil usuarios activos y buen foco en rendimiento móvil.",
+      "resumen": "Encargado del desarrollo y publicación de nuevas versiones para iOS y Android usando Flutter. Trabajarás directamente con el tech lead móvil en integración de mapas, notificaciones push y modo offline.",
+      "link": "https://ejemplo.trabajos.cl/ofertas/rutaviva-flutter",
+      "fecha_creacion": "2026-11-24",
+      "fecha_cierre": "2026-12-18",
+      "fuente": "Get on Board"
+    },
+    {
+      "id": "job-012",
+      "cargo": "Práctica Ingeniería de Datos & BI",
+      "empresa": "Grupo Cordillera Retail",
+      "modalidad": "Híbrido",
+      "frecuencia_presencial": "2 días/semana",
+      "ubicacion": "Vitacura, Santiago",
+      "rango_salarial": {
+        "min": 420000,
+        "max": 480000,
+        "moneda": "CLP",
+        "periodo": "mensual",
+        "texto": "$420.000 - $480.000 CLP / mes"
+      },
+      "seniority": "Práctica",
+      "tipo_oportunidad": "Práctica",
+      "jornada": "Tiempo completo",
+      "estado_academico": "Estudiante",
+      "idioma_requerido": "Español",
+      "duracion": "4 a 6 meses",
+      "tags": ["SQL", "Python", "BigQuery", "dbt", "Power BI"],
+      "nota_agente": "Buena exposición a stack moderno de datos (BigQuery + dbt) en un equipo consolidado.",
+      "resumen": "Apoyo en modelamiento de tablas analíticas, automatización de cargas diarias y construcción de tableros de gestión comercial. Esquema 3 días remoto y 2 días presencial.",
+      "link": "https://ejemplo.trabajos.cl/ofertas/cordillera-practica-datos",
+      "fecha_creacion": "2026-11-24",
+      "fecha_cierre": "2026-12-03",
+      "fuente": "FirstJob"
+    },
+    {
+      "id": "job-013",
+      "cargo": "Desarrollador Backend Node.js (Part-Time)",
+      "empresa": "Estudio Nexo Digital",
+      "modalidad": "Remoto",
+      "frecuencia_presencial": "100% remoto",
+      "ubicacion": "Concepción / Remoto Chile",
+      "rango_salarial": {
+        "min": 750000,
+        "max": 950000,
+        "moneda": "CLP",
+        "periodo": "mensual",
+        "texto": "$750.000 - $950.000 CLP / mes"
+      },
+      "seniority": "Junior",
+      "tipo_oportunidad": "Trabajo",
+      "jornada": "Tiempo parcial",
+      "estado_academico": "Estudiante",
+      "idioma_requerido": "Inglés técnico",
+      "duracion": "6 meses renovable",
+      "tags": ["Node.js", "TypeScript", "NestJS", "PostgreSQL", "Docker"],
+      "nota_agente": "Opción part-time (20 h/sem) con stack NestJS limpio, buena para ganar experiencia comercial sin descuidar estudios.",
+      "resumen": "Desarrollo de endpoints y mantenimiento de integraciones con pasarelas de pago y servicios de mensajería para clientes SaaS. Modalidad por objetivos y reuniones breves dos veces por semana.",
+      "link": "https://ejemplo.trabajos.cl/ofertas/nexo-nodejs-parttime",
+      "fecha_creacion": "2026-11-24",
+      "fecha_cierre": "2026-12-10",
+      "fuente": "LinkedIn"
+    }
+  ]
+}

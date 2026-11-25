@@ -1,0 +1,18 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Preferencias y perfiles personales locales
+preferencias.json
+data/perfil.*.json
+
+# Lotes personales de búsqueda (mantener solo datos genéricos en Git)
+data/ofertas.run-*.json
+data/ofertas.run-*.js
+data/ofertas.usuario*.json
+data/ofertas.usuario*.js
+
+# Archivos temporales del sistema
+.DS_Store
+Thumbs.db

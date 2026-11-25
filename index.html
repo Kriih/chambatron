@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Chambatron</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261124-4" />
+</head>
+<body>
+  <!-- Page-wide drag overlay -->
+  <div class="drop-overlay" id="globalDropOverlay" hidden>
+    <div class="drop-overlay-card">
+      <strong>Suelta tu archivo .json para importar ofertas</strong>
+      <span>Se fusionará con tus ofertas actuales conservando tus estados.</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="nav-brand">
+        <div class="brand-title">
+          <img src="logo.png" alt="Logo de El Chambatron" class="nav-logo" width="32" height="32" />
+          <h1>El Chambatron</h1>
+        </div>
+        <nav class="nav-tabs" aria-label="Secciones principales">
+          <button type="button" class="nav-tab active" id="tabOffersBtn" data-view="offers">Ofertas</button>
+          <button type="button" class="nav-tab" id="tabIntlBtn" data-view="international">Internacional</button>
+          <button type="button" class="nav-tab" id="tabPrefsBtn" data-view="preferences">Preferencias</button>
+        </nav>
+      </div>
+      <div class="nav-actions">
+        <button type="button" class="btn btn-outline" id="themeToggleBtn" aria-label="Cambiar tema">
+          Modo claro
+        </button>
+        <button type="button" class="btn btn-outline" id="resetBtn">Restaurar ofertas</button>
+        <button type="button" class="btn btn-outline" id="exportBtn">Exportar JSON</button>
+        <button type="button" class="btn btn-primary" id="openImportBtn">Adjuntar JSON</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="offersView">
+    <!-- Left Filter Sidebar -->
+    <aside class="sidebar" aria-label="Filtros de búsqueda">
+      <div class="sidebar-header">
+        <h2>Filtros</h2>
+        <button type="button" class="btn-text" id="clearFiltersBtn" hidden>Limpiar</button>
+      </div>
+
+      <div class="filter-block">
+        <label for="searchInput">Buscar</label>
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Cargo, empresa, skill..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="filter-block">
+        <span class="filter-label">Tipo de oportunidad</span>
+        <div class="segmented" id="tipoSegmented">
+          <button type="button" class="seg-btn active" data-value="">Todos</button>
+          <button type="button" class="seg-btn" data-value="Trabajo">Trabajo</button>
+          <button type="button" class="seg-btn" data-value="Práctica">Práctica</button>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <span class="filter-label">Jornada</span>
+        <div class="segmented" id="jornadaSegmented">
+          <button type="button" class="seg-btn active" data-value="">Todas</button>
+          <button type="button" class="seg-btn" data-value="Tiempo completo">Completa</button>
+          <button type="button" class="seg-btn" data-value="Tiempo parcial">Parcial</button>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <span class="filter-label">Modalidad</span>
+        <div class="pill-toggle-group" id="modalidadGroup">
+          <button type="button" class="toggle-pill active" data-value="">Todas</button>
+          <button type="button" class="toggle-pill" data-value="Remoto">Remoto</button>
+          <button type="button" class="toggle-pill" data-value="Híbrido">Híbrido</button>
+          <button type="button" class="toggle-pill" data-value="Presencial">Presencial</button>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <div class="filter-label-row">
+          <span class="filter-label">Seniority</span>
+          <span class="filter-hint">Múltiple</span>
+        </div>
+        <div class="pill-toggle-group" id="filterSeniority" role="group" aria-label="Filtrar por seniority">
+          <button type="button" class="toggle-pill active" data-value="" aria-pressed="true">Todos</button>
+          <button type="button" class="toggle-pill" data-value="Práctica" aria-pressed="false">Práctica</button>
+          <button type="button" class="toggle-pill" data-value="Junior" aria-pressed="false">Junior</button>
+          <button type="button" class="toggle-pill" data-value="Semi-Senior" aria-pressed="false">Semi-Senior</button>
+          <button type="button" class="toggle-pill" data-value="Senior" aria-pressed="false">Senior</button>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <div class="filter-label-row">
+          <span class="filter-label">Estado académico</span>
+          <span class="filter-hint">Múltiple</span>
+        </div>
+        <div class="pill-toggle-group" id="filterEstadoAcademico" role="group" aria-label="Filtrar por estado académico">
+          <button type="button" class="toggle-pill active" data-value="" aria-pressed="true">Todos</button>
+          <button type="button" class="toggle-pill" data-value="Estudiante" aria-pressed="false">Estudiante</button>
+          <button type="button" class="toggle-pill" data-value="Egresado" aria-pressed="false">Egresado</button>
+          <button type="button" class="toggle-pill" data-value="Titulado" aria-pressed="false">Titulado</button>
+          <button type="button" class="toggle-pill" data-value="Indistinto" aria-pressed="false">Indistinto</button>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <div class="filter-label-row">
+          <span class="filter-label">Idioma requerido</span>
+          <span class="filter-hint">Múltiple</span>
+        </div>
+        <div class="pill-toggle-group" id="filterIdioma" role="group" aria-label="Filtrar por idioma requerido">
+          <button type="button" class="toggle-pill active" data-value="" aria-pressed="true">Todos</button>
+          <button type="button" class="toggle-pill" data-value="Español" aria-pressed="false">Español</button>
+          <button type="button" class="toggle-pill" data-value="Inglés técnico" aria-pressed="false">Inglés técnico</button>
+          <button type="button" class="toggle-pill" data-value="Inglés intermedio" aria-pressed="false">Inglés intermedio</button>
+          <button type="button" class="toggle-pill" data-value="Inglés avanzado" aria-pressed="false">Inglés avanzado</button>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <label for="filterFuente">Fuente</label>
+        <select id="filterFuente">
+          <option value="">Todas las fuentes</option>
+        </select>
+      </div>
+
+      <div class="filter-block">
+        <label for="filterMinSalary">Sueldo mínimo aprox. (CLP)</label>
+        <select id="filterMinSalary">
+          <option value="0">Cualquier monto</option>
+          <option value="400000">$400.000+</option>
+          <option value="900000">$900.000+</option>
+          <option value="1500000">$1.500.000+</option>
+          <option value="2000000">$2.000.000+</option>
+        </select>
+      </div>
+
+      <div class="filter-block">
+        <span class="filter-label">Skills / Tecnologías</span>
+        <div class="skill-cloud" id="skillCloud"></div>
+      </div>
+
+      <div class="sidebar-tip">
+        Puedes arrastrar un archivo <code>.json</code> directamente sobre esta ventana para cargar nuevas ofertas.
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="scope-banner" id="intlScopeBanner" hidden>
+        <div class="scope-banner-text">
+          <div class="scope-banner-head">
+            <span class="scope-pill">Internacional</span>
+            <h2>Ofertas internacionales</h2>
+          </div>
+          <p id="intlScopeSub">Apartado independiente para vacantes globales y remotas fuera de Chile (8 fuentes configuradas).</p>
+        </div>
+        <button type="button" class="btn btn-outline" id="intlImportBtn">Adjuntar JSON</button>
+      </div>
+
+      <div class="status-tabs" id="statusTabs" role="tablist" aria-label="Filtrar por estado"></div>
+
+      <div class="toolbar">
+        <div>
+          <strong id="resultsCount">0 ofertas</strong>
+          <span class="toolbar-sub">Haz clic en una tarjeta para abrir el resumen y el enlace de postulación.</span>
+        </div>
+        <div class="sort-wrap">
+          <label for="sortSelect">Ordenar:</label>
+          <select id="sortSelect">
+            <option value="recent">Más recientes</option>
+            <option value="closing-soon">Cierre más próximo</option>
+            <option value="salary-desc">Mayor salario</option>
+            <option value="salary-asc">Menor salario</option>
+            <option value="company">Empresa (A-Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <section class="card-grid" id="cardGrid" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <!-- Preferences Form Tab -->
+  <section class="prefs-layout" id="preferencesView" aria-label="Preferencias de búsqueda" hidden>
+    <div class="prefs-main">
+      <div class="prefs-header">
+        <div>
+          <h2>Preferencias de búsqueda</h2>
+          <p>Completa las preguntas del flujo <code>buscame pega</code> y guárdalas como <code>preferencias.json</code> para reutilizarlas con el agente.</p>
+        </div>
+        <button type="button" class="btn btn-outline" id="backToOffersBtn">← Volver a ofertas</button>
+      </div>
+
+      <form id="prefsForm" class="prefs-form">
+        <!-- 1. Perfil / CV base -->
+        <fieldset class="prefs-card">
+          <legend>1. Perfil y CV base</legend>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="prefNombre">Nombre o etiqueta del perfil</label>
+              <input type="text" id="prefNombre" placeholder="Ej. Usuario — Back-end" />
+            </div>
+            <div class="field">
+              <label for="prefCvRef">Archivo CV o perfil.json de referencia</label>
+              <input type="text" id="prefCvRef" placeholder="Ej. ../cv.html o ../perfil.usuario.json" />
+            </div>
+            <div class="field">
+              <label for="prefEstadoAcademico">Estado académico actual</label>
+              <select id="prefEstadoAcademico">
+                <option value="Estudiante">Estudiante</option>
+                <option value="Egresado">Egresado</option>
+                <option value="Titulado">Titulado</option>
+                <option value="Indistinto">Indistinto</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 2. Tipo y jornada -->
+        <fieldset class="prefs-card">
+          <legend>2. Tipo de oportunidad y jornada</legend>
+          <div class="form-grid-2">
+            <div class="field">
+              <span class="field-label">Tipo buscado</span>
+              <div class="check-pills" data-group="tipo_oportunidad">
+                <label class="check-pill"><input type="checkbox" name="tipo_oportunidad" value="Práctica" checked /><span>Práctica</span></label>
+                <label class="check-pill"><input type="checkbox" name="tipo_oportunidad" value="Trabajo" checked /><span>Trabajo</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label">Jornada</span>
+              <div class="check-pills" data-group="jornada">
+                <label class="check-pill"><input type="checkbox" name="jornada" value="Tiempo completo" checked /><span>Tiempo completo</span></label>
+                <label class="check-pill"><input type="checkbox" name="jornada" value="Tiempo parcial" checked /><span>Tiempo parcial</span></label>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 3. Modalidad y ubicación -->
+        <fieldset class="prefs-card">
+          <legend>3. Modalidad y ubicación</legend>
+          <div class="field">
+            <span class="field-label">Modalidades aceptadas</span>
+            <div class="check-pills" data-group="modalidades">
+              <label class="check-pill"><input type="checkbox" name="modalidades" value="Remoto" checked /><span>Remoto</span></label>
+              <label class="check-pill"><input type="checkbox" name="modalidades" value="Híbrido" checked /><span>Híbrido</span></label>
+              <label class="check-pill"><input type="checkbox" name="modalidades" value="Presencial" checked /><span>Presencial</span></label>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="prefUbicaciones">Ciudades o regiones viables (separadas por coma)</label>
+              <input type="text" id="prefUbicaciones" placeholder="Ej. Santiago, Valparaíso, Viña del Mar, Concepción" />
+            </div>
+            <div class="field">
+              <label for="prefMaxDias">Máximo de días presenciales por semana</label>
+              <select id="prefMaxDias">
+                <option value="">Sin límite</option>
+                <option value="0">0 días (solo remoto)</option>
+                <option value="1">Hasta 1 día/semana</option>
+                <option value="2">Hasta 2 días/semana</option>
+                <option value="3">Hasta 3 días/semana</option>
+                <option value="5">Hasta 5 días/semana (full presencial)</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 4. Enfoque y nivel -->
+        <fieldset class="prefs-card">
+          <legend>4. Enfoque, roles y nivel</legend>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="prefRoles">Roles o áreas prioritarias (separados por coma)</label>
+              <input type="text" id="prefRoles" placeholder="Ej. Back-end, Desarrollo de Software, Full-Stack" />
+            </div>
+            <div class="field">
+              <label for="prefRolesAdyacentes">Roles adyacentes aceptables (opcional)</label>
+              <input type="text" id="prefRolesAdyacentes" placeholder="Ej. Datos / SQL, QA, Automatización / IA" />
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">Seniority objetivo</span>
+            <div class="check-pills" data-group="seniority">
+              <label class="check-pill"><input type="checkbox" name="seniority" value="Práctica" checked /><span>Práctica</span></label>
+              <label class="check-pill"><input type="checkbox" name="seniority" value="Junior" checked /><span>Junior</span></label>
+              <label class="check-pill"><input type="checkbox" name="seniority" value="Semi-Senior" /><span>Semi-Senior</span></label>
+              <label class="check-pill"><input type="checkbox" name="seniority" value="Senior" /><span>Senior</span></label>
+            </div>
+          </div>
+          <div class="field">
+            <label class="inline-check">
+              <input type="checkbox" id="prefAbiertoAprender" checked />
+              <span>Incluir tecnologías/stacks fuera de mi CV si el cargo es afín a mi carrera (puedo aprenderlos)</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- 5. Filtros prácticos -->
+        <fieldset class="prefs-card">
+          <legend>5. Filtros prácticos</legend>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="prefSueldoMin">Sueldo mínimo aproximado (CLP / mes, opcional)</label>
+              <input type="number" id="prefSueldoMin" min="0" step="50000" placeholder="Ej. 400000 (dejar vacío si no aplica)" />
+            </div>
+            <div class="field field-checkbox-align">
+              <label class="inline-check">
+                <input type="checkbox" id="prefIncluirSinSueldo" checked />
+                <span>Incluir ofertas que no publican sueldo</span>
+              </label>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">Idiomas aceptados en las ofertas</span>
+            <div class="check-pills" data-group="idiomas">
+              <label class="check-pill"><input type="checkbox" name="idiomas" value="Español" checked /><span>Español</span></label>
+              <label class="check-pill"><input type="checkbox" name="idiomas" value="Inglés técnico" checked /><span>Inglés técnico</span></label>
+              <label class="check-pill"><input type="checkbox" name="idiomas" value="Inglés intermedio" checked /><span>Inglés intermedio</span></label>
+              <label class="check-pill"><input type="checkbox" name="idiomas" value="Inglés avanzado" checked /><span>Inglés avanzado</span></label>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="prefDuracion">Duración deseada (opcional)</label>
+              <input type="text" id="prefDuracion" placeholder="Ej. 3 a 6 meses / Indefinido" />
+            </div>
+            <div class="field">
+              <label for="prefInicio">Disponibilidad de inicio (opcional)</label>
+              <input type="text" id="prefInicio" placeholder="Ej. Diciembre 2026 / Inmediata" />
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 6. Alcance y fuentes -->
+        <fieldset class="prefs-card">
+          <legend>6. Alcance y fuentes de búsqueda</legend>
+          <div class="field">
+            <span class="field-label">Fuentes nacionales habilitadas (Chile)</span>
+            <div class="check-pills" id="prefFuentesGroup"></div>
+          </div>
+          <div class="field">
+            <span class="field-label">Fuentes internacionales habilitadas (Global / LATAM)</span>
+            <div class="check-pills" id="prefFuentesIntlGroup"></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="prefCantidad">Cantidad objetivo por corrida</label>
+              <select id="prefCantidad">
+                <option value="2 por fuente">2 ofertas por fuente</option>
+                <option value="4 por fuente" selected>4 ofertas por fuente</option>
+                <option value="15 en total">~15 ofertas en total</option>
+                <option value="25 en total">~25 ofertas en total</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="prefNotas">Notas o exclusiones adicionales para el agente (opcional)</label>
+            <textarea id="prefNotas" rows="3" placeholder="Ej. Evitar soporte técnico presencial en Santiago; priorizar roles de desarrollo back-end o datos."></textarea>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+
+    <!-- Sticky Preview & Save Panel -->
+    <aside class="prefs-sidebar">
+      <div class="prefs-preview-card">
+        <div class="prefs-preview-head">
+          <h3>preferencias.json</h3>
+          <span class="prefs-saved-badge" id="prefsSavedBadge" hidden>Guardado</span>
+        </div>
+        <p class="prefs-preview-sub">
+          Al guardar se escribe directamente en <code>../datos_personales/preferencias.json</code> (fuera del repositorio) para que el agente pueda leerlo sin exponer datos en Git.
+        </p>
+
+        <div class="prefs-actions">
+          <button type="button" class="btn btn-primary" id="savePrefsBtn">Guardar preferencias.json</button>
+          <div class="prefs-actions-row">
+            <button type="button" class="btn btn-outline" id="copyPrefsBtn">Copiar JSON</button>
+            <button type="button" class="btn btn-outline" id="loadPrefsBtn">Cargar JSON</button>
+            <input type="file" id="loadPrefsInput" accept=".json,application/json" hidden />
+          </div>
+          <button type="button" class="btn-text prefs-reset-btn" id="clearPrefsBtn">Restablecer formulario</button>
+        </div>
+
+        <pre class="json-preview" id="prefsJsonPreview"></pre>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Centered Detail Modal -->
+  <div class="modal-backdrop" id="detailModalBackdrop" hidden>
+    <div class="modal modal-detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="modal-header">
+        <div>
+          <div class="detail-eyebrow" id="detailEyebrow"></div>
+          <h2 id="detailTitle"></h2>
+        </div>
+        <button type="button" class="close-btn" id="closeDetailBtn" aria-label="Cerrar detalle">&times;</button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- Import JSON Modal -->
+  <div class="modal-backdrop" id="importModalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+      <div class="modal-header">
+        <h2 id="importTitle">Adjuntar ofertas desde JSON</h2>
+        <button type="button" class="close-btn" id="closeImportBtn" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="import-scope-row" role="radiogroup" aria-label="Apartado de destino">
+          <span class="paste-label">Destino:</span>
+          <div class="import-scope-pills">
+            <label class="scope-radio">
+              <input type="radio" name="importScope" value="local" checked />
+              <span>Ofertas (Nacional)</span>
+            </label>
+            <label class="scope-radio">
+              <input type="radio" name="importScope" value="international" />
+              <span>Internacional</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="mode-row">
+          <label class="mode-option">
+            <input type="radio" name="importMode" value="merge" checked />
+            <div>
+              <strong>Fusionar</strong>
+              <span>Suma ofertas nuevas sin perder estados.</span>
+            </div>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="importMode" value="replace" />
+            <div>
+              <strong>Reemplazar</strong>
+              <span>Sustituye el listado actual completo.</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="data-files-box" id="dataFilesBox" hidden>
+          <span class="paste-label">Cargar directo desde <code>../datos_personales/</code> y <code>data/</code>:</span>
+          <div class="data-files-list" id="dataFilesList"></div>
+        </div>
+
+        <div class="file-drop" id="fileDrop" tabindex="0">
+          <input type="file" id="fileInput" accept=".json,application/json" hidden />
+          <strong>Selecciona o arrastra un archivo .json</strong>
+          <span>Ejemplo incluido: <code>data/ofertas.extra.json</code></span>
+        </div>
+
+        <label class="paste-label" for="pasteJson">O pega el contenido JSON aquí:</label>
+        <textarea id="pasteJson" rows="5" placeholder='{ "ofertas": [ ... ] }'></textarea>
+        <div class="error-box" id="importError" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="cancelImportBtn">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="submitPasteBtn">Importar JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data/empresas.js"></script>
+  <script src="data/ofertas.mock.js"></script>
+  <script src="data/ofertas.acumuladas.js"></script>
+  <script src="data/ofertas.internacionales.js?v=20261124-4"></script>
+  <script src="js/config.js?v=20261124-4"></script>
+  <script src="js/utils.js?v=20261124-4"></script>
+  <script src="js/offers.js?v=20261124-4"></script>
+  <script src="js/state.js?v=20261124-4"></script>
+  <script src="js/ui.js?v=20261124-4"></script>
+  <script src="js/preferences.js?v=20261124-4"></script>
+  <script src="js/importer.js?v=20261124-4"></script>
+  <script src="app.js?v=20261124-4"></script>
+</body>
+</html>

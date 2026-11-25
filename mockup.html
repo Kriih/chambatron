@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Chambatron — Mockup Design System v1.0</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       EL CHAMBATRON — DESIGN SYSTEM v1.0 TOKENS
+       Paradigma: Precision Productivity UI (Cold Slate + Blue + Amber)
+       ============================================================ */
+    :root,
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --duration-fast: 150ms;
+
+      /* Surfaces & Neutrals */
+      --bg: #0b0f17;
+      --surface: #121824;
+      --surface-subtle: #182030;
+      --surface-hover: #1e283b;
+      --navbar-bg: rgba(11, 15, 23, 0.86);
+      --border: #232e42;
+      --border-strong: #33415c;
+      --divider-soft: rgba(241, 245, 249, 0.06);
+
+      /* Ink */
+      --ink: #f1f5f9;
+      --ink-secondary: #94a3b8;
+      --ink-muted: #64748b;
+
+      /* Brand */
+      --accent: #60a5fa;
+      --accent-btn: #2563eb;
+      --accent-btn-hover: #1d4ed8;
+      --accent-soft: rgba(96, 165, 250, 0.12);
+      --accent-border: rgba(96, 165, 250, 0.34);
+      --focus-ring: rgba(96, 165, 250, 0.32);
+
+      /* Semantic */
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.12);
+      --emerald-border: rgba(52, 211, 153, 0.32);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.13);
+      --violet-border: rgba(167, 139, 250, 0.32);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.11);
+      --amber-border: rgba(251, 191, 36, 0.32);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.12);
+      --red-border: rgba(248, 113, 113, 0.32);
+
+      --status-nueva-bg: rgba(148, 163, 184, 0.12);
+      --status-nueva-ink: #94a3b8;
+      --status-nueva-border: rgba(148, 163, 184, 0.24);
+      --chip-active-bg: #f1f5f9;
+      --chip-active-ink: #0b0f17;
+      --backdrop: rgba(3, 6, 12, 0.72);
+
+      --radius-xs: 6px;
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 14px;
+      --radius-pill: 999px;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.42);
+      --shadow-md: 0 22px 54px rgba(0, 0, 0, 0.64);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --surface-hover: #e8eef5;
+      --navbar-bg: rgba(255, 255, 255, 0.9);
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --divider-soft: #f1f5f9;
+
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+
+      --accent: #1d4ed8;
+      --accent-btn: #1d4ed8;
+      --accent-btn-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --focus-ring: rgba(29, 78, 216, 0.22);
+
+      --emerald: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --violet: #6d28d9;
+      --violet-soft: #f5f3ff;
+      --violet-border: #ddd6fe;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+
+      --status-nueva-bg: #f1f5f9;
+      --status-nueva-ink: #475569;
+      --status-nueva-border: #e2e8f0;
+      --chip-active-bg: #0f172a;
+      --chip-active-ink: #ffffff;
+      --backdrop: rgba(15, 23, 42, 0.48);
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-hover: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 18px 40px rgba(15, 23, 42, 0.16);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    .offer-card:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Mockup ribbon */
+    .mockup-strip {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 24px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+    .mockup-strip-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .mockup-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mockup-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-xs);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+    .mockup-strip-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .link-chip {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xs);
+      padding: 3px 9px;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease;
+    }
+    .link-chip:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    /* Token Drawer */
+    .tokens-panel {
+      max-width: 1320px;
+      margin: 16px auto 0;
+      padding: 0 24px;
+    }
+    .tokens-panel[hidden] { display: none; }
+    .tokens-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tokens-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .tokens-head strong { font-size: 13.5px; }
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .swatch-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+    .swatch-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .swatch-meta b {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .swatch-meta code {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--navbar-bg);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .navbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 11px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: block;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .nav-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+    .nav-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: var(--radius-xs);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--duration-fast) ease;
+    }
+    .nav-tab:hover { color: var(--ink); }
+    .nav-tab.active {
+      background: var(--surface-hover);
+      color: var(--ink);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+    :root[data-theme="light"] .nav-tab.active {
+      background: var(--surface);
+    }
+    .tab-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      background: var(--bg);
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-tab.active .tab-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease, color var(--duration-fast) ease;
+    }
+    .btn-primary {
+      background: var(--accent-btn);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-btn-hover); }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink-secondary);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-outline:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+    .btn-icon {
+      width: 36px;
+      padding: 0;
+    }
+
+    /* Layout */
+    .layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: grid;
+      grid-template-columns: 276px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sidebar-head h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .btn-text {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+    .btn-text:hover { text-decoration: underline; }
+
+    .filter-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .filter-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filter-label span.hint {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+    .search-box input {
+      width: 100%;
+      height: 36px;
+      padding: 0 32px 0 32px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .search-box input::placeholder { color: var(--ink-muted); }
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+      outline: none;
+    }
+    .kbd-hint {
+      position: absolute;
+      right: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0 5px;
+      line-height: 18px;
+      pointer-events: none;
+    }
+
+    .select-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      padding: 3px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 4px;
+      border-radius: var(--radius-xs);
+      cursor: pointer;
+      transition: all var(--duration-fast) ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active {
+      background: var(--surface-hover);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+    :root[data-theme="light"] .seg-btn.active { background: var(--surface); }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .toggle-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all var(--duration-fast) ease;
+    }
+    .toggle-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+    .toggle-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .skill-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all var(--duration-fast) ease;
+    }
+    .skill-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+    .skill-chip.active {
+      background: var(--chip-active-bg);
+      border-color: var(--chip-active-bg);
+      color: var(--chip-active-ink);
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Scope Banner (Intl) */
+    .scope-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+    .scope-banner[hidden] { display: none; }
+    .scope-banner-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+    .scope-pill {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+    .scope-banner h2 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .scope-banner p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* Pipeline Bar */
+    .pipeline-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .status-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .status-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all var(--duration-fast) ease;
+    }
+    .status-tab:hover {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+    .status-tab.active {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-Nueva { background: var(--ink-muted); }
+    .dot-Guardada { background: var(--accent); }
+    .dot-Postulada { background: var(--violet); }
+    .dot-Entrevista { background: var(--emerald); }
+    .dot-Descartada { background: var(--red); }
+    .dot-Amber { background: var(--amber); }
+
+    .count-pill {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+    }
+
+    .warn-filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--duration-fast) ease;
+    }
+    .warn-filter-btn:hover {
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+    .warn-filter-btn.active {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .toolbar-left strong {
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .toolbar-left span {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .sort-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+    .sort-wrap select {
+      height: 34px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    /* Offer Cards Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .offer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease, transform var(--duration-fast) ease, background var(--duration-fast) ease;
+    }
+    .offer-card:hover {
+      border-color: var(--accent-border);
+      background: var(--surface-hover);
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-1px);
+    }
+    .offer-card.is-discarded { opacity: 0.56; }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .company-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .company-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .company-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .company-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .source-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .card-right-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .warn-icon-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-xs);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .status-Nueva { background: var(--status-nueva-bg); color: var(--status-nueva-ink); border-color: var(--status-nueva-border); }
+    .status-Guardada { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .status-Postulada { background: var(--violet-soft); color: var(--violet); border-color: var(--violet-border); }
+    .status-Entrevista { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+    .status-Descartada { background: var(--red-soft); color: var(--red); border-color: var(--red-border); }
+
+    .card-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .card-salary {
+      font-size: 13.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--emerald);
+    }
+    .card-salary.missing {
+      color: var(--amber);
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: var(--radius-xs);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+    .badge-trabajo {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .badge-practica {
+      background: var(--violet-soft);
+      border-color: var(--violet-border);
+      color: var(--violet);
+      font-weight: 600;
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .meta-strip strong {
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .missing-banner {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .agent-note {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-xs);
+      padding: 9px 11px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+    .agent-note b {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: auto;
+    }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--divider-soft);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .card-foot-dates {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .urgent {
+      color: var(--amber);
+      font-weight: 600;
+    }
+    .card-cta {
+      color: var(--accent);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .empty-box {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 44px 24px;
+      text-align: center;
+      color: var(--ink-secondary);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--backdrop);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal {
+      width: min(680px, 100%);
+      max-height: 90vh;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-eyebrow {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+    .modal-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .close-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .fact {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .fact.missing {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+    }
+    .fact span {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .fact strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .fact.missing strong { color: var(--amber); }
+
+    .sec-title {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+    .summary-box {
+      margin: 0;
+      padding: 13px 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      line-height: 1.65;
+      color: var(--ink);
+      font-size: 13.5px;
+    }
+    .link-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-sm);
+    }
+    .link-box code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      word-break: break-all;
+    }
+    .picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .picker-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .picker-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+    .picker-btn.active {
+      background: var(--chip-active-bg);
+      border-color: var(--chip-active-bg);
+      color: var(--chip-active-ink);
+      font-weight: 600;
+    }
+
+    @media (max-width: 1024px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+    @media (max-width: 700px) {
+      .card-grid, .facts-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+      .offer-card:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Mockup Preview Strip -->
+  <div class="mockup-strip">
+    <div class="mockup-strip-inner">
+      <div class="mockup-strip-left">
+        <span class="mockup-tag">MOCKUP · DESIGN SYSTEM v1.0</span>
+        <span>Precision Productivity UI · Cold Slate + Chambatron Blue + Spark Amber · Interactivo (prueba filtros, pestañas, tarjetas y tema)</span>
+      </div>
+      <div class="mockup-strip-actions">
+        <button type="button" class="link-chip" id="toggleTokensBtn">Ver paleta y tokens</button>
+        <a class="link-chip" href="index.html">← Volver a la app real</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Collapsible Design Tokens Showcase -->
+  <section class="tokens-panel" id="tokensPanel" hidden>
+    <div class="tokens-card">
+      <div class="tokens-head">
+        <strong>Tokens del Manual de Diseño (DESIGN_SYSTEM.md)</strong>
+        <button type="button" class="btn-text" id="closeTokensBtn">Ocultar</button>
+      </div>
+      <div class="swatch-grid">
+        <div class="swatch"><span class="swatch-dot" style="background: var(--bg)"></span><div class="swatch-meta"><b>Canvas</b><code>--bg</code></div></div>
+        <div class="swatch"><span class="swatch-dot" style="background: var(--surface)"></span><div class="swatch-meta"><b>Surface</b><code>--surface</code></div></div>
+        <div class="swatch"><span class="swatch-dot" style="background: var(--surface-subtle)"></span><div class="swatch-meta"><b>Subtle</b><code>--surface-subtle</code></div></div>
+        <div class="swatch"><span class="swatch-dot" style="background: var(--accent-btn)"></span><div class="swatch-meta"><b>Chambatron Blue</b><code>--accent-btn</code></div></div>
+        <div class="swatch"><span class="swatch-dot" style="background: var(--accent)"></span><div class="swatch-meta"><b>Guardada / Link</b><code>--accent</code></div></div>
+        <div class="swatch"><span class="swatch-dot" style="background: var(--violet)"></span><div class="swatch-meta"><b>Postulada / Práctica</b><code>--violet</code></div></div>
+        <div class="swatch"><span class="swatch-dot" style="background: var(--emerald)"></span><div class="swatch-meta"><b>Entrevista / Sueldo</b><code>--emerald</code></div></div>
+        <div class="swatch"><span class="swatch-dot" style="background: var(--amber)"></span><div class="swatch-meta"><b>Spark Amber (Alerta)</b><code>--amber</code></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="nav-left">
+        <div class="brand">
+          <img src="logo.png" alt="El Chambatron" width="32" height="32" />
+          <h1>El Chambatron</h1>
+        </div>
+        <nav class="nav-tabs" aria-label="Secciones">
+          <button type="button" class="nav-tab active" data-scope="local">
+            Ofertas <span class="tab-badge" id="badgeLocal">4</span>
+          </button>
+          <button type="button" class="nav-tab" data-scope="international">
+            Internacional <span class="tab-badge" id="badgeIntl">4</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-outline" id="themeBtn">Modo claro</button>
+        <button type="button" class="btn btn-outline" id="exportMockBtn">Exportar JSON</button>
+        <button type="button" class="btn btn-primary" id="importMockBtn">Adjuntar JSON</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Workspace Layout -->
+  <div class="layout">
+    <aside class="sidebar" aria-label="Filtros">
+      <div class="sidebar-head">
+        <h2>Filtros</h2>
+        <button type="button" class="btn-text" id="clearBtn" hidden>Limpiar</button>
+      </div>
+
+      <div class="filter-block">
+        <label class="filter-label" for="searchInput">Buscar</label>
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="searchInput" placeholder="Cargo, empresa, stack..." />
+          <span class="kbd-hint">/</span>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <span class="filter-label">Tipo de oportunidad</span>
+        <div class="segmented" id="tipoSeg">
+          <button type="button" class="seg-btn active" data-val="">Todos</button>
+          <button type="button" class="seg-btn" data-val="Trabajo">Trabajo</button>
+          <button type="button" class="seg-btn" data-val="Práctica">Práctica</button>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <span class="filter-label">Modalidad</span>
+        <div class="pill-group" id="modGroup">
+          <button type="button" class="toggle-pill active" data-val="">Todas</button>
+          <button type="button" class="toggle-pill" data-val="Remoto">Remoto</button>
+          <button type="button" class="toggle-pill" data-val="Híbrido">Híbrido</button>
+          <button type="button" class="toggle-pill" data-val="Presencial">Presencial</button>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <label class="filter-label" for="sourceSelect">Fuente</label>
+        <select class="select-input" id="sourceSelect"></select>
+      </div>
+
+      <div class="filter-block">
+        <span class="filter-label">Skills destacadas <span class="hint">Click para filtrar</span></span>
+        <div class="pill-group" id="skillGroup"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Scope Context Banner (International) -->
+      <div class="scope-banner" id="intlBanner" hidden>
+        <div>
+          <div class="scope-banner-head">
+            <span class="scope-pill">Internacional</span>
+            <h2>Ofertas globales y remotas (LATAM / Worldwide)</h2>
+          </div>
+          <p>8 fuentes configuradas: We Work Remotely · Remotive · Remote OK · Himalayas · Wellfound · YC · Jobicy · LinkedIn Global</p>
+        </div>
+        <button type="button" class="btn btn-outline" id="bannerScopeSwitch">Ver Nacional (Chile)</button>
+      </div>
+
+      <!-- Pipeline Tabs + Missing Warning Toggle -->
+      <div class="pipeline-bar">
+        <div class="status-tabs" id="statusTabs" role="tablist"></div>
+        <button type="button" class="warn-filter-btn" id="warnFilterBtn">
+          <span class="dot dot-Amber"></span>
+          Con datos faltantes
+        </button>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <strong id="countLabel" class="tabular">4 de 4 ofertas</strong>
+          <span>Haz clic en cualquier tarjeta para probar el modal de detalle y cambiar su estado en el pipeline.</span>
+        </div>
+        <div class="sort-wrap">
+          <label for="sortSelect">Ordenar:</label>
+          <select id="sortSelect">
+            <option value="recent">Más recientes</option>
+            <option value="closing">Cierre más próximo</option>
+            <option value="salary">Mayor salario</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Offer Cards -->
+      <section class="card-grid" id="cardGrid"></section>
+    </main>
+  </div>
+
+  <!-- Interactive Detail Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <div class="modal-eyebrow" id="mEyebrow"></div>
+          <h2 id="mTitle"></h2>
+        </div>
+        <button type="button" class="close-btn" id="closeModalBtn" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body" id="mBody"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const WARN_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+      const STATUSES = ["Nueva", "Guardada", "Postulada", "Entrevista", "Descartada"];
+
+      const DATA = {
+        local: [
+          {
+            id: "cl-1",
+            empresa: "Fintual",
+            initials: "FI",
+            fuente: "Get on Board",
+            cargo: "Junior Back-end Engineer (Ruby / Python)",
+            sueldo: "$1.650.000 – $2.000.000 CLP / mes",
+            sueldoNum: 2000000,
+            tipo: "Trabajo",
+            jornada: "Tiempo completo",
+            modalidad: "Remoto",
+            ubicacion: "Chile (100% Remoto)",
+            seniority: "Junior",
+            idioma: "Inglés técnico",
+            duracion: "Indefinido",
+            creada: "2026-11-23",
+            cierre: "2026-11-28",
+            cierrePronto: true,
+            status: "Entrevista",
+            missing: [],
+            nota: "Alto calce con tu base back-end y APIs. Aunque usan Ruby on Rails, priorizan fundamentos sólidos en SQL, arquitectura limpia y capacidad de aprender rápido.",
+            resumen: "Te integrarás al equipo de Core Platform construyendo APIs financieras resilientes, pipelines de conciliación y herramientas internas con foco en observabilidad y pruebas automatizadas.",
+            tags: ["Python", "PostgreSQL", "APIs REST", "Docker"],
+            link: "https://www.getonbrd.com/jobs/programming"
+          },
+          {
+            id: "cl-2",
+            empresa: "Puerto Valparaíso Digital",
+            initials: "PV",
+            fuente: "Bolsa Universitaria",
+            cargo: "Práctica Profesional — Ingeniería de Datos & Automatización",
+            sueldo: "$450.000 CLP / mes",
+            sueldoNum: 450000,
+            tipo: "Práctica",
+            jornada: "Tiempo completo",
+            modalidad: "Híbrido",
+            frecuencia: "2 días/sem",
+            ubicacion: "Valparaíso, V Región",
+            seniority: "Práctica",
+            idioma: "Español",
+            duracion: "4 a 6 meses",
+            creada: "2026-11-22",
+            cierre: "2026-12-10",
+            cierrePronto: false,
+            status: "Guardada",
+            missing: [],
+            nota: "Excelente oportunidad local en Valparaíso con modalidad híbrida liviana (2 días/sem) y trabajo directo con Python, SQL y dashboards operativos.",
+            resumen: "Apoyarás el desarrollo de procesos ETL en Python y SQL para integración de telemetría logística portuaria y automatización de reportes gerenciales.",
+            tags: ["Python", "SQL", "ETL", "Power BI"],
+            link: "https://ejemplo.trabajos.cl/bolsa-universitaria"
+          },
+          {
+            id: "cl-3",
+            empresa: "Buk",
+            initials: "BK",
+            fuente: "FirstJob",
+            cargo: "Software Engineer Junior — Integrations",
+            sueldo: "Sueldo no especificado",
+            sueldoNum: 0,
+            tipo: "Trabajo",
+            jornada: "Tiempo completo",
+            modalidad: "Híbrido",
+            frecuencia: "Por definir",
+            ubicacion: "Viña del Mar / Santiago",
+            seniority: "Junior",
+            idioma: "Español",
+            duracion: "Indefinido",
+            creada: "2026-11-21",
+            cierre: "",
+            cierrePronto: false,
+            status: "Nueva",
+            missing: ["Sueldo", "Días presenciales", "Fecha de cierre"],
+            nota: "Buen perfil de entrada en SaaS consolidado; conviene confirmar en primer contacto la banda salarial y frecuencia presencial en V Región.",
+            resumen: "Diseño y mantenimiento de integraciones con bancos, ERPs y servicios externos mediante webhooks y colas asincrónicas.",
+            tags: ["Node.js", "PostgreSQL", "TypeScript", "AWS"],
+            link: "https://firstjob.me"
+          },
+          {
+            id: "cl-4",
+            empresa: "Nubox",
+            initials: "NB",
+            fuente: "LinkedIn",
+            cargo: "QA Automation & Backend Support",
+            sueldo: "$1.200.000 CLP / mes",
+            sueldoNum: 1200000,
+            tipo: "Trabajo",
+            jornada: "Tiempo completo",
+            modalidad: "Remoto",
+            ubicacion: "Chile (Remoto)",
+            seniority: "Junior",
+            idioma: "Español",
+            duracion: "Indefinido",
+            creada: "2026-11-18",
+            cierre: "2026-12-05",
+            cierrePronto: false,
+            status: "Postulada",
+            missing: [],
+            nota: "Rol adyacente muy viable para ingresar rápido a producto SaaS con foco en pruebas de integración y APIs.",
+            resumen: "Automatización de suites E2E y pruebas de contrato para microservicios de facturación electrónica en Chile.",
+            tags: ["Playwright", "Python", "CI/CD", "REST"],
+            link: "https://linkedin.com/jobs"
+          }
+        ],
+        international: [
+          {
+            id: "int-1",
+            empresa: "Linear-Style Labs (YC S25)",
+            initials: "YC",
+            fuente: "Work at a Startup (YC)",
+            cargo: "Junior Full-Stack / Backend Engineer (LATAM)",
+            sueldo: "USD $3.400 – $4.200 / mes",
+            sueldoNum: 3990000,
+            tipo: "Trabajo",
+            jornada: "Tiempo completo",
+            modalidad: "Remoto",
+            ubicacion: "LATAM · UTC-5 a UTC-3",
+            seniority: "Junior",
+            idioma: "Inglés intermedio",
+            duracion: "Indefinido (Contractor / Deel)",
+            creada: "2026-11-24",
+            cierre: "2026-11-29",
+            cierrePronto: true,
+            status: "Guardada",
+            missing: [],
+            nota: "Compatibilidad horaria exacta con Chile y contratación vía Deel. Equipo pequeño de alto aprendizaje con foco en TypeScript y Postgres.",
+            resumen: "Construirás endpoints de baja latencia, flujos de sincronización en tiempo real y herramientas para desarrolladores junto a los fundadores.",
+            tags: ["TypeScript", "Node.js", "PostgreSQL", "Docker"],
+            link: "https://www.workatastartup.com"
+          },
+          {
+            id: "int-2",
+            empresa: "Deel Partner Studio",
+            initials: "DP",
+            fuente: "Remotive",
+            cargo: "Python Backend Developer (Entry / Junior)",
+            sueldo: "USD $2.800 – $3.500 / mes",
+            sueldoNum: 3325000,
+            tipo: "Trabajo",
+            jornada: "Tiempo completo",
+            modalidad: "Remoto",
+            ubicacion: "Worldwide / Americas",
+            seniority: "Junior",
+            idioma: "Inglés avanzado",
+            duracion: "Indefinido",
+            creada: "2026-11-23",
+            cierre: "2026-12-15",
+            cierrePronto: false,
+            status: "Nueva",
+            missing: [],
+            nota: "Stack Python + FastAPI + Docker alineado directamente con tu perfil. Aceptan postulantes de toda Latinoamérica.",
+            resumen: "Desarrollo de servicios backend en FastAPI, optimización de consultas PostgreSQL y despliegue en contenedores sobre AWS ECS.",
+            tags: ["Python", "FastAPI", "PostgreSQL", "AWS"],
+            link: "https://remotive.com"
+          },
+          {
+            id: "int-3",
+            empresa: "CloudScale AI",
+            initials: "CS",
+            fuente: "Wellfound",
+            cargo: "Software Engineering Intern — AI Tooling",
+            sueldo: "USD $1.800 / mes",
+            sueldoNum: 1710000,
+            tipo: "Práctica",
+            jornada: "Tiempo parcial",
+            modalidad: "Remoto",
+            ubicacion: "Remote (Anywhere)",
+            seniority: "Práctica",
+            idioma: "Inglés intermedio",
+            duracion: "3 a 6 meses",
+            creada: "2026-11-22",
+            cierre: "2026-12-08",
+            cierrePronto: false,
+            status: "Postulada",
+            missing: [],
+            nota: "Práctica remota internacional compatible con estudios, remunerada en USD y centrada en integración de LLMs y automatización.",
+            resumen: "Implementación de evaluaciones automáticas, conectores de APIs y utilidades CLI en Python y TypeScript para agentes de código.",
+            tags: ["Python", "LLMs", "APIs", "Git"],
+            link: "https://wellfound.com"
+          },
+          {
+            id: "int-4",
+            empresa: "Nordic Data Systems",
+            initials: "ND",
+            fuente: "Himalayas",
+            cargo: "Data & Backend Engineer (Remote LATAM)",
+            sueldo: "Sueldo no especificado",
+            sueldoNum: 0,
+            tipo: "Trabajo",
+            jornada: "Tiempo completo",
+            modalidad: "Remoto",
+            ubicacion: "LATAM / Europe Overlap",
+            seniority: "Junior",
+            idioma: "Inglés avanzado",
+            duracion: "No especificada",
+            creada: "2026-11-20",
+            cierre: "",
+            cierrePronto: false,
+            status: "Nueva",
+            missing: ["Sueldo", "Fecha de cierre", "Duración"],
+            nota: "Empresa europea con política remote-first y solapamiento parcial con horario de Chile; confirmar banda salarial en USD/EUR.",
+            resumen: "Mantenimiento de pipelines analíticos y APIs de ingesta de eventos con Python, dbt y ClickHouse.",
+            tags: ["Python", "SQL", "dbt", "Linux"],
+            link: "https://himalayas.app"
+          }
+        ]
+      };
+
+      const SOURCES_BY_SCOPE = {
+        local: ["Get on Board", "LinkedIn", "Trabajando.cl", "Computrabajo", "Indeed", "FirstJob", "Bolsa Universitaria", "Prácticas para Chile"],
+        international: ["We Work Remotely", "Remotive", "Remote OK", "Himalayas", "Wellfound", "Work at a Startup (YC)", "Jobicy", "LinkedIn Global"]
+      };
+
+      const state = {
+        scope: "local",
+        query: "",
+        tipo: "",
+        modalidad: "",
+        fuente: "",
+        tag: "",
+        estado: "",
+        onlyWarn: false,
+        sort: "recent",
+        activeId: null
+      };
+
+      const $ = id => document.getElementById(id);
+
+      function activeList() {
+        return DATA[state.scope];
+      }
+
+      function renderSources() {
+        const list = activeList();
+        const opts = SOURCES_BY_SCOPE[state.scope];
+        $("sourceSelect").innerHTML =
+          `<option value="">Todas las fuentes (${opts.length})</option>` +
+          opts.map(s => {
+            const c = list.filter(o => o.fuente === s).length;
+            return `<option value="${s}">${s}${c ? ` (${c})` : ""}</option>`;
+          }).join("");
+        $("sourceSelect").value = state.fuente;
+      }
+
+      function renderSkills() {
+        const counts = new Map();
+        activeList().forEach(o => o.tags.forEach(t => counts.set(t, (counts.get(t) || 0) + 1)));
+        const tags = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t);
+        $("skillGroup").innerHTML = tags
+          .map(t => `<button type="button" class="skill-chip ${state.tag === t ? "active" : ""}" data-tag="${t}">${t}</button>`)
+          .join("");
+      }
+
+      function renderStatusTabs() {
+        const list = activeList();
+        const counts = { "": list.length };
+        STATUSES.forEach(s => (counts[s] = 0));
+        list.forEach(o => counts[o.status]++);
+
+        $("statusTabs").innerHTML = [{ k: "", l: "Todas" }, ...STATUSES.map(s => ({ k: s, l: s }))]
+          .map(t => `
+            <button type="button" class="status-tab ${state.estado === t.k ? "active" : ""}" data-st="${t.k}">
+              ${t.k ? `<span class="dot dot-${t.k}"></span>` : ""}
+              ${t.l}
+              <span class="count-pill">${counts[t.k]}</span>
+            </button>
+          `).join("");
+      }
+
+      function getFiltered() {
+        const q = state.query.trim().toLowerCase();
+        const res = activeList().filter(o => {
+          if (state.tipo && o.tipo !== state.tipo) return false;
+          if (state.modalidad && o.modalidad !== state.modalidad) return false;
+          if (state.fuente && o.fuente !== state.fuente) return false;
+          if (state.tag && !o.tags.includes(state.tag)) return false;
+          if (state.estado && o.status !== state.estado) return false;
+          if (state.onlyWarn && o.missing.length === 0) return false;
+          if (q && ![o.cargo, o.empresa, o.ubicacion, o.fuente, ...o.tags].join(" ").toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        res.sort((a, b) => {
+          if (state.sort === "salary") return b.sueldoNum - a.sueldoNum;
+          if (state.sort === "closing") return (a.cierre || "9999").localeCompare(b.cierre || "9999");
+          return b.creada.localeCompare(a.creada);
+        });
+        return res;
+      }
+
+      function renderCards() {
+        const list = activeList();
+        const filtered = getFiltered();
+        const unit = state.scope === "international" ? "ofertas internacionales" : "ofertas";
+        $("countLabel").textContent = `${filtered.length} de ${list.length} ${unit}`;
+        $("intlBanner").hidden = state.scope !== "international";
+        $("badgeLocal").textContent = DATA.local.length;
+        $("badgeIntl").textContent = DATA.international.length;
+
+        const hasFilter = Boolean(state.query || state.tipo || state.modalidad || state.fuente || state.tag || state.estado || state.onlyWarn);
+        $("clearBtn").hidden = !hasFilter;
+
+        if (!filtered.length) {
+          $("cardGrid").innerHTML = `<div class="empty-box"><strong>Sin resultados para estos filtros.</strong><p style="margin:6px 0 0;color:var(--ink-muted)">Prueba limpiar los filtros laterales o cambiar de pestaña.</p></div>`;
+          return;
+        }
+
+        $("cardGrid").innerHTML = filtered.map(o => `
+          <article class="offer-card ${o.status === "Descartada" ? "is-discarded" : ""}" data-id="${o.id}" tabindex="0">
+            <div class="card-head">
+              <div class="company-cluster">
+                <span class="company-avatar">${o.initials}</span>
+                <div class="company-meta">
+                  <span class="company-name">${o.empresa}</span>
+                  <span class="source-pill">${o.fuente}</span>
+                </div>
+              </div>
+              <div class="card-right-badges">
+                ${o.missing.length ? `<span class="warn-icon-badge" title="Falta: ${o.missing.join(", ")}">${WARN_SVG}</span>` : ""}
+                <span class="status-pill status-${o.status}"><span class="dot dot-${o.status}"></span>${o.status}</span>
+              </div>
+            </div>
+
+            <div class="card-title-block">
+              <h3 class="card-title">${o.cargo}</h3>
+              <div class="card-salary ${o.sueldoNum === 0 ? "missing" : ""}">${o.sueldo}</div>
+            </div>
+
+            <div class="badge-row">
+              <span class="badge ${o.tipo === "Práctica" ? "badge-practica" : "badge-trabajo"}">${o.tipo}</span>
+              <span class="badge">${o.modalidad}${o.frecuencia ? ` · ${o.frecuencia}` : ""}</span>
+              <span class="badge">${o.seniority}</span>
+              <span class="badge">${o.jornada}</span>
+            </div>
+
+            <div class="meta-strip">
+              <span><strong>${o.ubicacion}</strong></span>
+              <span>Idioma: <strong>${o.idioma}</strong></span>
+              <span>Duración: <strong>${o.duracion}</strong></span>
+            </div>
+
+            ${o.missing.length ? `<div class="missing-banner">${WARN_SVG}<span><strong>Falta en el aviso:</strong> ${o.missing.join(" · ")}</span></div>` : ""}
+
+            <div class="agent-note">
+              <b>Nota del agente</b>
+              ${o.nota}
+            </div>
+
+            <div class="tag-row">
+              ${o.tags.map(t => `<span class="tag">${t}</span>`).join("")}
+            </div>
+
+            <div class="card-foot">
+              <div class="card-foot-dates">
+                <span>Creada: ${o.creada}</span>
+                ${o.cierre ? `<span class="${o.cierrePronto ? "urgent" : ""}">Cierra: ${o.cierre}</span>` : ""}
+              </div>
+              <span class="card-cta">Ver detalle →</span>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      function renderModal(o) {
+        $("mEyebrow").textContent = `${o.empresa} · ${o.ubicacion} · ${o.fuente}`;
+        $("mTitle").textContent = o.cargo;
+        $("mBody").innerHTML = `
+          ${o.missing.length ? `<div class="missing-banner">${WARN_SVG}<span><strong>Datos por confirmar:</strong> ${o.missing.join(", ")}.</span></div>` : ""}
+          <div class="facts-grid">
+            <div class="fact ${o.sueldoNum === 0 ? "missing" : ""}"><span>Rango salarial</span><strong style="${o.sueldoNum ? "color: var(--emerald)" : ""}">${o.sueldo}</strong></div>
+            <div class="fact"><span>Tipo y jornada</span><strong>${o.tipo} · ${o.jornada}</strong></div>
+            <div class="fact"><span>Modalidad</span><strong>${o.modalidad}${o.frecuencia ? ` · ${o.frecuencia}` : ""}</strong></div>
+            <div class="fact"><span>Seniority</span><strong>${o.seniority}</strong></div>
+            <div class="fact"><span>Idioma</span><strong>${o.idioma}</strong></div>
+            <div class="fact ${!o.cierre ? "missing" : ""}"><span>Fecha de cierre</span><strong class="${o.cierrePronto ? "urgent" : ""}">${o.cierre || "No especificada"}</strong></div>
+          </div>
+          <div>
+            <h3 class="sec-title">Nota del agente</h3>
+            <div class="agent-note">${o.nota}</div>
+          </div>
+          <div>
+            <h3 class="sec-title">Resumen de la oferta</h3>
+            <p class="summary-box">${o.resumen}</p>
+          </div>
+          <div>
+            <h3 class="sec-title">Enlace de postulación</h3>
+            <div class="link-box">
+              <code>${o.link}</code>
+              <a class="btn btn-primary" href="${o.link}" target="_blank" rel="noopener noreferrer">Abrir oferta ↗</a>
+            </div>
+          </div>
+          <div>
+            <h3 class="sec-title">Estado en el pipeline (interactivo)</h3>
+            <div class="picker-row" id="modalPicker">
+              ${STATUSES.map(s => `<button type="button" class="picker-btn ${o.status === s ? "active" : ""}" data-status="${s}"><span class="dot dot-${s}"></span>${s}</button>`).join("")}
+            </div>
+          </div>
+        `;
+
+        $("modalPicker").addEventListener("click", e => {
+          const btn = e.target.closest("[data-status]");
+          if (!btn) return;
+          o.status = btn.dataset.status;
+          render();
+          renderModal(o);
+        });
+      }
+
+      function render() {
+        renderSources();
+        renderSkills();
+        renderStatusTabs();
+        renderCards();
+      }
+
+      // Event bindings
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.scope = btn.dataset.scope;
+          state.fuente = "";
+          state.tag = "";
+          state.estado = "";
+          document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b === btn));
+          render();
+        });
+      });
+
+      $("bannerScopeSwitch").addEventListener("click", () => {
+        document.querySelector('.nav-tab[data-scope="local"]').click();
+      });
+
+      $("themeBtn").addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        $("themeBtn").textContent = next === "dark" ? "Modo claro" : "Modo oscuro";
+      });
+
+      $("toggleTokensBtn").addEventListener("click", () => {
+        $("tokensPanel").hidden = !$("tokensPanel").hidden;
+      });
+      $("closeTokensBtn").addEventListener("click", () => {
+        $("tokensPanel").hidden = true;
+      });
+
+      $("searchInput").addEventListener("input", e => { state.query = e.target.value; renderCards(); });
+      $("sourceSelect").addEventListener("change", e => { state.fuente = e.target.value; renderCards(); });
+      $("sortSelect").addEventListener("change", e => { state.sort = e.target.value; renderCards(); });
+
+      $("tipoSeg").addEventListener("click", e => {
+        const b = e.target.closest("[data-val]");
+        if (!b) return;
+        $("tipoSeg").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+        state.tipo = b.dataset.val;
+        renderCards();
+      });
+
+      $("modGroup").addEventListener("click", e => {
+        const b = e.target.closest("[data-val]");
+        if (!b) return;
+        $("modGroup").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+        state.modalidad = b.dataset.val;
+        renderCards();
+      });
+
+      $("skillGroup").addEventListener("click", e => {
+        const b = e.target.closest("[data-tag]");
+        if (!b) return;
+        state.tag = state.tag === b.dataset.tag ? "" : b.dataset.tag;
+        render();
+      });
+
+      $("statusTabs").addEventListener("click", e => {
+        const b = e.target.closest("[data-st]");
+        if (!b) return;
+        state.estado = b.dataset.st;
+        render();
+      });
+
+      $("warnFilterBtn").addEventListener("click", () => {
+        state.onlyWarn = !state.onlyWarn;
+        $("warnFilterBtn").classList.toggle("active", state.onlyWarn);
+        renderCards();
+      });
+
+      $("clearBtn").addEventListener("click", () => {
+        state.query = "";
+        state.tipo = "";
+        state.modalidad = "";
+        state.fuente = "";
+        state.tag = "";
+        state.estado = "";
+        state.onlyWarn = false;
+        $("searchInput").value = "";
+        $("warnFilterBtn").classList.remove("active");
+        $("tipoSeg").querySelectorAll("button").forEach((b, i) => b.classList.toggle("active", i === 0));
+        $("modGroup").querySelectorAll("button").forEach((b, i) => b.classList.toggle("active", i === 0));
+        render();
+      });
+
+      $("cardGrid").addEventListener("click", e => {
+        const card = e.target.closest(".offer-card");
+        if (!card) return;
+        const found = activeList().find(o => o.id === card.dataset.id);
+        if (!found) return;
+        renderModal(found);
+        $("modalBackdrop").hidden = false;
+      });
+
+      $("closeModalBtn").addEventListener("click", () => { $("modalBackdrop").hidden = true; });
+      $("modalBackdrop").addEventListener("click", e => {
+        if (e.target === $("modalBackdrop")) $("modalBackdrop").hidden = true;
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
+          e.preventDefault();
+          $("searchInput").focus();
+        } else if (e.key === "Escape") {
+          $("modalBackdrop").hidden = true;
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
