@@ -1,12 +1,13 @@
 /**
- * Modal de importación JSON, carga desde data/, drag & drop global y exportación.
+ * Modal de importación JSON (<dialog>), carga desde ../datos_personales/ y data/,
+ * drag & drop global y exportación de respaldos.
  */
 (() => {
   const ns = (globalThis.Chambatron = globalThis.Chambatron || {});
-  const { offers: offerDomain, store, ui, utils } = ns;
+  const { config, offers: offerDomain, store, ui, utils } = ns;
   const { el } = ui;
 
-  // #region Data Folder Listing & Modal Controls
+  // #region Data Folder Listing & Dialog Controls
   async function loadDataFilesList() {
     if (!utils.isHttpRuntime()) {
       el.dataFilesBox.hidden = true;
@@ -29,7 +30,7 @@
       el.dataFilesList.innerHTML = files
         .map(file => {
           const prefix = file.source === "personal" ? "Personal · " : "Demo · ";
-          return `<button type="button" class="data-file-btn" data-url="${utils.esc(file.url)}">${utils.esc(prefix + file.name)}</button>`;
+          return `<button type="button" class="btn btn--secondary btn--sm" data-url="${utils.esc(file.url)}">${utils.esc(prefix + file.name)}</button>`;
         })
         .join("");
       el.dataFilesBox.hidden = false;
@@ -43,20 +44,42 @@
     el.pasteJson.value = "";
     const targetRadio = document.querySelector(`input[name="importScope"][value="${defaultScope}"]`);
     if (targetRadio) targetRadio.checked = true;
-    el.importModalBackdrop.hidden = false;
+    if (!el.importModal.open) el.importModal.showModal();
     loadDataFilesList();
   }
 
   function closeImportModal() {
-    el.importModalBackdrop.hidden = true;
+    if (el.importModal.open) el.importModal.close();
   }
-  // #endregion Data Folder Listing & Modal Controls
+  // #endregion Data Folder Listing & Dialog Controls
 
   // #region Import & Export Logic
+  function restoreTrackingFromRawJson(rawText, normalizedOffers) {
+    try {
+      const parsed = JSON.parse(rawText);
+      const rawItems = Array.isArray(parsed)
+        ? parsed
+        : (parsed && Array.isArray(parsed.ofertas) ? parsed.ofertas : []);
+      rawItems.forEach((rawItem, idx) => {
+        const seg = rawItem && rawItem.seguimiento;
+        if (seg && config.STATUSES.includes(seg.status) && normalizedOffers[idx]) {
+          store.updateTracking(normalizedOffers[idx].id, {
+            status : seg.status,
+            note   : seg.note || "",
+          });
+        }
+      });
+    } catch (_) {}
+  }
+
   function importRawText(rawText, forceMode, forceScope, callbacks = {}) {
     el.importError.hidden = true;
     try {
       const incoming = offerDomain.parseJsonOffers(rawText);
+      if (incoming.length === 0) {
+        throw new Error("El archivo no trae ofertas.");
+      }
+
       const mode =
         forceMode ||
         document.querySelector('input[name="importMode"]:checked')?.value ||
@@ -64,25 +87,28 @@
       const modalScope = document.querySelector('input[name="importScope"]:checked')?.value;
       const targetScope =
         forceScope ||
-        modalScope ||
         offerDomain.detectScopeFromRawJson(rawText) ||
+        modalScope ||
         store.state.activeScope;
-      const scopeLabel = targetScope === "international" ? "internacionales" : "nacionales";
+      const scopePrefix = targetScope === "international" ? "Internacional: " : "";
       const currentList = store.getOffers(targetScope);
+
+      restoreTrackingFromRawJson(rawText, incoming);
 
       if (mode === "replace") {
         store.setOffers(incoming, targetScope);
-        ui.showToast(`Lista de ofertas ${scopeLabel} reemplazada (${incoming.length}).`);
+        ui.showToast(
+          `${scopePrefix}${incoming.length} ${incoming.length === 1 ? "oferta cargada" : "ofertas cargadas"}; el listado anterior se reemplazó.`
+        );
       } else {
-        const map = new Map(currentList.map(offer => [offer.id, offer]));
-        let added = 0;
-        incoming.forEach(item => {
-          if (!map.has(item.id)) added++;
-          map.set(item.id, item);
-        });
-        const merged = [...map.values()];
+        const prevCount = currentList.length;
+        const merged = offerDomain.mergeOfferLists(currentList, incoming);
+        const added = Math.max(0, merged.length - prevCount);
+        const updated = Math.max(0, incoming.length - added);
         store.setOffers(merged, targetScope);
-        ui.showToast(`Se agregaron ${added} ofertas ${scopeLabel} nuevas (total: ${merged.length}).`);
+        ui.showToast(
+          `${scopePrefix}${added} ${added === 1 ? "oferta nueva" : "ofertas nuevas"} y ${updated} ${updated === 1 ? "actualizada" : "actualizadas"} (total: ${merged.length}).`
+        );
       }
 
       store.persist();
@@ -91,14 +117,20 @@
         callbacks.onImported(targetScope);
       }
     } catch (err) {
-      el.importError.textContent = err.message || "JSON inválido.";
+      el.importError.textContent = err.message || "JSON inválido. Revisa comas y comillas.";
       el.importError.hidden = false;
-      el.importModalBackdrop.hidden = false;
+      if (!el.importModal.open) el.importModal.showModal();
     }
   }
 
   function readFileAndImport(file, forceMode, forceScope, callbacks = {}) {
     if (!file) return;
+    if (!/\.json$/i.test(file.name) && file.type !== "application/json") {
+      el.importError.textContent = "El archivo debe ser .json.";
+      el.importError.hidden = false;
+      if (!el.importModal.open) ui.showToast("El archivo debe ser .json.");
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       const text = String(reader.result || "");
@@ -119,18 +151,20 @@
       exportado_en : new Date().toISOString(),
       ofertas      : offers.map(offer => ({ ...offer, seguimiento: store.getTracking(offer.id) })),
     };
-    const prefix = isIntl ? "el-chambatron-internacional-backup" : "el-chambatron-backup";
+    const prefix = isIntl ? "el-chambatron-internacional" : "el-chambatron";
     const filename = `${prefix}-${new Date().toISOString().slice(0, 10)}.json`;
 
     utils.downloadJsonFile(filename, JSON.stringify(payload, null, 2));
-    ui.showToast(isIntl ? "Backup JSON internacional descargado." : "Backup JSON descargado.");
+    ui.showToast(`Respaldo descargado con ${offers.length} ofertas y tus estados.`);
   }
   // #endregion Import & Export Logic
 
   // #region Event Bindings
   function bindImportExportEvents(callbacks = {}) {
-    el.openImportBtn.addEventListener("click", () => openImportModal(store.state.activeScope));
-    el.intlImportBtn?.addEventListener("click", () => openImportModal("international"));
+    el.openImportBtn.addEventListener("click", () => {
+      const scope = store.state.activeView === "preferences" ? "local" : store.state.activeScope;
+      openImportModal(scope);
+    });
 
     el.dataFilesList.addEventListener("click", async event => {
       const btn = event.target.closest("[data-url]");
@@ -138,7 +172,7 @@
       el.importError.hidden = true;
       try {
         const res = await fetch(btn.dataset.url, { cache: "no-store" });
-        if (!res.ok) throw new Error("No se pudo cargar el archivo desde data/.");
+        if (!res.ok) throw new Error("No se pudo cargar el archivo seleccionado.");
         const text = await res.text();
         importRawText(text, undefined, undefined, callbacks);
       } catch (err) {
@@ -149,8 +183,8 @@
 
     el.closeImportBtn.addEventListener("click", closeImportModal);
     el.cancelImportBtn.addEventListener("click", closeImportModal);
-    el.importModalBackdrop.addEventListener("click", event => {
-      if (event.target === el.importModalBackdrop) closeImportModal();
+    el.importModal.addEventListener("click", event => {
+      if (event.target === el.importModal) closeImportModal();
     });
 
     el.fileDrop.addEventListener("click", () => el.fileInput.click());
@@ -162,26 +196,29 @@
     ["dragenter", "dragover"].forEach(eventName => {
       el.fileDrop.addEventListener(eventName, event => {
         event.preventDefault();
-        el.fileDrop.classList.add("dragover");
+        event.stopPropagation();
+        el.fileDrop.classList.add("is-over");
       });
     });
 
     ["dragleave", "drop"].forEach(eventName => {
       el.fileDrop.addEventListener(eventName, event => {
         event.preventDefault();
-        el.fileDrop.classList.remove("dragover");
+        event.stopPropagation();
+        el.fileDrop.classList.remove("is-over");
       });
     });
 
     el.fileDrop.addEventListener("drop", event => {
       event.stopPropagation();
+      el.globalDropOverlay.hidden = true;
       const file = event.dataTransfer?.files?.[0];
       if (file) readFileAndImport(file, undefined, undefined, callbacks);
     });
 
     el.submitPasteBtn.addEventListener("click", () => {
       if (!el.pasteJson.value.trim()) {
-        el.importError.textContent = "Pega un JSON antes de importar.";
+        el.importError.textContent = "Pega el contenido JSON o elige un archivo.";
         el.importError.hidden = false;
         return;
       }
@@ -190,27 +227,45 @@
 
     // Drag & drop global sobre la ventana
     let dragDepth = 0;
+    const hasFiles = event => [...(event.dataTransfer?.types || [])].includes("Files");
+
     window.addEventListener("dragenter", event => {
-      if (event.dataTransfer?.types?.includes("Files")) {
-        dragDepth++;
-        el.globalDropOverlay.hidden = false;
+      if (!hasFiles(event) || el.importModal.open) return;
+      event.preventDefault();
+      dragDepth++;
+      el.globalDropOverlay.hidden = false;
+      if (el.dropOverlayHint) {
+        el.dropOverlayHint.textContent =
+          store.state.activeView === "preferences"
+            ? "Se carga como preferencias.json."
+            : `Se fusiona con ${store.state.activeScope === "international" ? "las ofertas internacionales" : "tus ofertas"} y conserva tus estados.`;
       }
     });
+
     window.addEventListener("dragover", event => {
-      if (event.dataTransfer?.types?.includes("Files")) event.preventDefault();
+      if (hasFiles(event)) event.preventDefault();
     });
-    window.addEventListener("dragleave", () => {
+
+    window.addEventListener("dragleave", event => {
+      if (!hasFiles(event) || el.importModal.open) return;
       dragDepth = Math.max(0, dragDepth - 1);
       if (dragDepth === 0) el.globalDropOverlay.hidden = true;
     });
+
     window.addEventListener("drop", event => {
+      if (!hasFiles(event)) return;
       event.preventDefault();
       dragDepth = 0;
       el.globalDropOverlay.hidden = true;
+      if (el.importModal.open) return;
+
       const file = event.dataTransfer?.files?.[0];
-      if (file && file.name.endsWith(".json")) {
-        readFileAndImport(file, "merge", undefined, callbacks);
+      if (!file) return;
+      if (store.state.activeView === "preferences" && typeof callbacks.onPrefsDrop === "function") {
+        callbacks.onPrefsDrop(file);
+        return;
       }
+      readFileAndImport(file, "merge", undefined, callbacks);
     });
 
     el.exportBtn.addEventListener("click", exportActiveScope);

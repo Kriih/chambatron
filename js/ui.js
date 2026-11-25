@@ -1,5 +1,5 @@
 /**
- * Caché de elementos DOM y funciones de renderizado de la interfaz principal.
+ * Caché de elementos DOM y funciones de renderizado de la interfaz v2.
  */
 (() => {
   const ns = (globalThis.Chambatron = globalThis.Chambatron || {});
@@ -7,15 +7,46 @@
 
   // #region DOM Cache
   const el = {
+    brandLink             : document.getElementById("brandLink"),
     tabOffersBtn          : document.getElementById("tabOffersBtn"),
     tabIntlBtn            : document.getElementById("tabIntlBtn"),
     tabPrefsBtn           : document.getElementById("tabPrefsBtn"),
+    themeToggleBtn        : document.getElementById("themeToggleBtn"),
+    resetBtn              : document.getElementById("resetBtn"),
+    exportBtn             : document.getElementById("exportBtn"),
+    openImportBtn         : document.getElementById("openImportBtn"),
     offersView            : document.getElementById("offersView"),
-    intlScopeBanner       : document.getElementById("intlScopeBanner"),
-    intlScopeSub          : document.getElementById("intlScopeSub"),
-    intlImportBtn         : document.getElementById("intlImportBtn"),
+    ovEyebrow             : document.getElementById("ovEyebrow"),
+    ovTitle               : document.getElementById("ovTitle"),
+    ovLede                : document.getElementById("ovLede"),
+    kpis                  : document.getElementById("kpis"),
+    statusTabs            : document.getElementById("statusTabs"),
+    filtersDrawer         : document.getElementById("filtersDrawer"),
+    clearFiltersBtn       : document.getElementById("clearFiltersBtn"),
+    filtersCloseBtn       : document.getElementById("filtersCloseBtn"),
+    filtersDoneBtn        : document.getElementById("filtersDoneBtn"),
+    filtersOpenBtn        : document.getElementById("filtersOpenBtn"),
+    filtersCountBadge     : document.getElementById("filtersCountBadge"),
+    filtersScrim          : document.getElementById("filtersScrim"),
+    searchInput           : document.getElementById("searchInput"),
+    tipoSegmented         : document.getElementById("tipoSegmented"),
+    jornadaSegmented      : document.getElementById("jornadaSegmented"),
+    modalidadGroup        : document.getElementById("modalidadGroup"),
+    filterSeniority       : document.getElementById("filterSeniority"),
+    filterEstadoAcademico : document.getElementById("filterEstadoAcademico"),
+    filterIdioma          : document.getElementById("filterIdioma"),
+    filterFuente          : document.getElementById("filterFuente"),
+    filterMinSalary       : document.getElementById("filterMinSalary"),
+    skillCloud            : document.getElementById("skillCloud"),
+    resultsCount          : document.getElementById("resultsCount"),
+    activeChips           : document.getElementById("activeChips"),
+    sortSelect            : document.getElementById("sortSelect"),
+    cardGrid              : document.getElementById("cardGrid"),
+    emptyState            : document.getElementById("emptyState"),
+    emptyTitle            : document.getElementById("emptyTitle"),
+    emptyText             : document.getElementById("emptyText"),
+    emptyActionBtn        : document.getElementById("emptyActionBtn"),
     preferencesView       : document.getElementById("preferencesView"),
-    backToOffersBtn       : document.getElementById("backToOffersBtn"),
     prefsForm             : document.getElementById("prefsForm"),
     prefNombre            : document.getElementById("prefNombre"),
     prefCvRef             : document.getElementById("prefCvRef"),
@@ -34,412 +65,412 @@
     prefCantidad          : document.getElementById("prefCantidad"),
     prefNotas             : document.getElementById("prefNotas"),
     prefsSavedBadge       : document.getElementById("prefsSavedBadge"),
+    prefsJsonPreview      : document.getElementById("prefsJsonPreview"),
     savePrefsBtn          : document.getElementById("savePrefsBtn"),
     copyPrefsBtn          : document.getElementById("copyPrefsBtn"),
     loadPrefsBtn          : document.getElementById("loadPrefsBtn"),
     loadPrefsInput        : document.getElementById("loadPrefsInput"),
     clearPrefsBtn         : document.getElementById("clearPrefsBtn"),
-    prefsJsonPreview      : document.getElementById("prefsJsonPreview"),
-    themeToggleBtn        : document.getElementById("themeToggleBtn"),
-    searchInput           : document.getElementById("searchInput"),
-    tipoSegmented         : document.getElementById("tipoSegmented"),
-    jornadaSegmented      : document.getElementById("jornadaSegmented"),
-    modalidadGroup        : document.getElementById("modalidadGroup"),
-    filterSeniority       : document.getElementById("filterSeniority"),
-    filterEstadoAcademico : document.getElementById("filterEstadoAcademico"),
-    filterIdioma          : document.getElementById("filterIdioma"),
-    filterFuente          : document.getElementById("filterFuente"),
-    filterMinSalary       : document.getElementById("filterMinSalary"),
-    skillCloud            : document.getElementById("skillCloud"),
-    clearFiltersBtn       : document.getElementById("clearFiltersBtn"),
-    statusTabs            : document.getElementById("statusTabs"),
-    resultsCount          : document.getElementById("resultsCount"),
-    sortSelect            : document.getElementById("sortSelect"),
-    cardGrid              : document.getElementById("cardGrid"),
-    detailModalBackdrop   : document.getElementById("detailModalBackdrop"),
+    detailModal           : document.getElementById("detailModal"),
     detailEyebrow         : document.getElementById("detailEyebrow"),
     detailTitle           : document.getElementById("detailTitle"),
     detailBody            : document.getElementById("detailBody"),
     closeDetailBtn        : document.getElementById("closeDetailBtn"),
-    openImportBtn         : document.getElementById("openImportBtn"),
-    importModalBackdrop   : document.getElementById("importModalBackdrop"),
+    importModal           : document.getElementById("importModal"),
     closeImportBtn        : document.getElementById("closeImportBtn"),
     cancelImportBtn       : document.getElementById("cancelImportBtn"),
-    fileDrop              : document.getElementById("fileDrop"),
-    fileInput             : document.getElementById("fileInput"),
     dataFilesBox          : document.getElementById("dataFilesBox"),
     dataFilesList         : document.getElementById("dataFilesList"),
+    fileDrop              : document.getElementById("fileDrop"),
+    fileInput             : document.getElementById("fileInput"),
     pasteJson             : document.getElementById("pasteJson"),
-    submitPasteBtn        : document.getElementById("submitPasteBtn"),
     importError           : document.getElementById("importError"),
-    exportBtn             : document.getElementById("exportBtn"),
-    resetBtn              : document.getElementById("resetBtn"),
+    submitPasteBtn        : document.getElementById("submitPasteBtn"),
     globalDropOverlay     : document.getElementById("globalDropOverlay"),
+    dropOverlayHint       : document.getElementById("dropOverlayHint"),
     toast                 : document.getElementById("toast"),
   };
   // #endregion DOM Cache
 
-  // #region Theme & Toast
+  // #region Shared Helpers, Theme & Toast
   let toastTimer = null;
 
+  function icon(name) {
+    return `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  }
+
   function applyTheme(theme) {
-    store.state.theme = theme === "light" ? "light" : "dark";
+    const isLight = theme === "light";
+    store.state.theme = isLight ? "light" : "dark";
+    document.documentElement.classList.toggle("is-light", isLight);
     document.documentElement.dataset.theme = store.state.theme;
     localStorage.setItem(config.STORAGE.THEME, store.state.theme);
-    el.themeToggleBtn.textContent = store.state.theme === "dark" ? "Modo claro" : "Modo oscuro";
+
+    el.themeToggleBtn.innerHTML = icon(isLight ? "moon" : "sun");
+    el.themeToggleBtn.setAttribute(
+      "aria-label",
+      isLight ? "Cambiar a modo oscuro" : "Cambiar a modo claro"
+    );
+
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute("content", isLight ? "#f4f4f1" : "#0f0f0f");
+    }
   }
 
   function showToast(msg) {
     el.toast.textContent = msg;
-    el.toast.hidden = false;
+    el.toast.classList.add("is-on");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
-      el.toast.hidden = true;
-    }, 3000);
+      el.toast.classList.remove("is-on");
+    }, 2800);
   }
-  // #endregion Theme & Toast
 
-  // #region Sidebar & Toolbar Rendering
+  function setFiltersDrawerOpen(open) {
+    el.filtersDrawer.classList.toggle("is-open", open);
+    el.filtersScrim.hidden = !open;
+    document.documentElement.classList.toggle("is-locked", open);
+    el.filtersOpenBtn.setAttribute("aria-expanded", String(open));
+    if (open) {
+      setTimeout(() => el.filtersCloseBtn.focus(), 50);
+    } else {
+      el.filtersOpenBtn.focus({ preventScroll: true });
+    }
+  }
+  // #endregion Shared Helpers, Theme & Toast
+
+  // #region Overview, KPIs, Pipeline & Filters
+  function renderOverview() {
+    const { state } = store;
+    const offers = store.getOffers();
+    const copy = config.SCOPE_COPY[state.activeScope] || config.SCOPE_COPY.local;
+    const latest = offers.map(offerDomain.getCreatedDate).filter(Boolean).sort().pop();
+
+    el.ovEyebrow.textContent = latest
+      ? `${copy.file} · actualizado el ${utils.formatDateEs(latest, true)}`
+      : copy.file;
+    el.ovTitle.textContent = copy.title;
+    el.ovLede.textContent = copy.lede(offers.length);
+
+    const countStatus = st => offers.filter(o => store.getTracking(o.id).status === st).length;
+    const soonCount = offers.filter(
+      o => offerDomain.isClosingSoon(o.fecha_cierre) && store.getTracking(o.id).status !== "Descartada"
+    ).length;
+    const noSalaryCount = offers.filter(offerDomain.isSalaryMissing).length;
+
+    const kpi = (label, value, st, cls = "") =>
+      `<div class="${cls}" data-st="${st}"><dt>${label}</dt><dd>${value}</dd></div>`;
+
+    el.kpis.innerHTML =
+      kpi("Guardadas", countStatus("Guardada"), "Guardada") +
+      kpi("Postuladas", countStatus("Postulada"), "Postulada") +
+      kpi("Entrevistas", countStatus("Entrevista"), "Entrevista") +
+      kpi(`Cierran en ${config.SOON_DAYS} días`, soonCount, "", soonCount ? "kpi--warn" : "") +
+      kpi("Sin sueldo", noSalaryCount, "", noSalaryCount ? "kpi--warn" : "");
+
+    document.querySelectorAll("[data-count]").forEach(node => {
+      const scope = node.dataset.count;
+      node.textContent = String(store.getOffers(scope).length);
+    });
+  }
+
   function renderSourceFilter() {
     const { state } = store;
     const offers = store.getOffers();
     const allSources = offerDomain.getAvailableSources(offers, state.activeScope);
     const current = state.filters.fuente;
-    const defaultLabel =
-      state.activeScope === "international" && allSources.length === 0
-        ? "Todas las fuentes (por definir)"
-        : "Todas las fuentes";
 
     el.filterFuente.innerHTML =
-      `<option value="">${utils.esc(defaultLabel)}</option>` +
+      '<option value="">Todas las fuentes</option>' +
       allSources
         .map(src => {
           const count = offers.filter(o => o.fuente === src).length;
           return `<option value="${utils.esc(src)}">${utils.esc(src)}${count > 0 ? ` (${count})` : ""}</option>`;
         })
         .join("");
-
-    el.filterFuente.value = current;
+    el.filterFuente.value = allSources.includes(current) ? current : "";
   }
 
-  function renderStatusTabs() {
+  function renderStatusTabs(filteredBase) {
     const { state } = store;
-    const counts = offerDomain.countOffersByStatus(store.getOffers(), store.getTracking);
-    const tabs = [
-      { key: "", label: "Todas" },
-      ...config.STATUSES.map(status => ({ key: status, label: status })),
-    ];
+    const list = filteredBase || store.getOffers();
+    const counts = offerDomain.countOffersByStatus(list, id => store.getTracking(id));
+    const tabs = ["", ...config.STATUSES];
 
     el.statusTabs.innerHTML = tabs
-      .map(
-        tab => `
-        <button
-          type="button"
-          class="status-tab ${state.filters.estado === tab.key ? "active" : ""}"
-          data-estado="${utils.esc(tab.key)}"
-        >
-          ${utils.esc(tab.label)}
-          <span class="status-tab-count">${counts[tab.key] ?? 0}</span>
-        </button>`
-      )
+      .map(st => {
+        const label = st || "Todas";
+        const active = state.filters.estado === st;
+        return `<button type="button" class="pipe" data-st="${utils.esc(st)}" data-estado="${utils.esc(st)}" aria-pressed="${active}">${utils.esc(label)}<span class="n">${counts[st] || 0}</span></button>`;
+      })
       .join("");
   }
 
   function renderSkillCloud() {
     const { state } = store;
-    const top = offerDomain.getTopSkillTags(store.getOffers(), 14);
-
-    el.skillCloud.innerHTML = top
+    const topTags = offerDomain.getTopSkillTags(store.getOffers(), 14);
+    el.skillCloud.innerHTML = topTags
       .map(
-        tag => `
-        <button
-          type="button"
-          class="skill-chip ${state.filters.tag === tag ? "active" : ""}"
-          data-tag="${utils.esc(tag)}"
-        >${utils.esc(tag)}</button>`
+        tag =>
+          `<button type="button" class="chip" data-tag="${utils.esc(tag)}" aria-pressed="${state.filters.tag === tag}">${utils.esc(tag)}</button>`
       )
       .join("");
-
-    el.clearFiltersBtn.hidden = !offerDomain.hasActiveFilters(state.filters);
   }
 
-  function renderScopeHeader() {
-    const isIntl = store.state.activeScope === "international";
-    el.intlScopeBanner.hidden = !isIntl;
-    if (!isIntl) return;
+  function renderActiveChips() {
+    const f = store.state.filters;
+    const chips = [];
+    const pushChip = (label, key, value = "") => {
+      chips.push(
+        `<button type="button" class="achip" data-remove="${key}" data-value="${utils.esc(value)}" aria-label="Quitar filtro ${utils.esc(label)}">${utils.esc(label)}${icon("x")}</button>`
+      );
+    };
 
-    const count = store.getOffers("international").length;
-    const totalSources = config.INTERNATIONAL_SOURCES.length;
-    el.intlScopeSub.textContent =
-      count > 0
-        ? `Apartado independiente para vacantes globales y remotas fuera de Chile (${count} cargadas · ${totalSources} fuentes configuradas).`
-        : `Apartado independiente para vacantes globales y remotas fuera de Chile (${totalSources} fuentes configuradas).`;
+    if (f.query) pushChip(`“${f.query}”`, "query");
+    if (f.tipo) pushChip(f.tipo, "tipo");
+    if (f.jornada) pushChip(f.jornada, "jornada");
+    if (f.modalidad) pushChip(f.modalidad, "modalidad");
+    f.seniority.forEach(v => pushChip(v, "seniority", v));
+    f.estadoAcademico.forEach(v => pushChip(v, "estadoAcademico", v));
+    f.idioma.forEach(v => pushChip(v, "idioma", v));
+    if (f.fuente) pushChip(f.fuente, "fuente");
+    if (f.minSalary > 0) pushChip(`Desde $${utils.formatClp(f.minSalary)}`, "minSalary");
+    if (f.tag) pushChip(f.tag, "tag");
+
+    el.activeChips.innerHTML = chips.join("");
   }
-  // #endregion Sidebar & Toolbar Rendering
 
-  // #region Offer Cards & Grid
-  function renderOfferCard(offer) {
-    const tr = store.getTracking(offer.id);
-    const tipoBadge = offer.tipo_oportunidad === "Práctica" ? "badge-practica" : "badge-trabajo";
-    const created = offerDomain.getCreatedDate(offer);
-    const closing = offer.fecha_cierre || "";
-    const closingSoon = offerDomain.isClosingSoon(closing);
-    const missing = offerDomain.getMissingFields(offer);
+  function syncFilterControls() {
+    const f = store.state.filters;
+    const syncSingle = (container, value) => {
+      container.querySelectorAll("button[data-value]").forEach(btn => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.value === value));
+      });
+    };
+    const syncMulti = (container, values) => {
+      const selected = new Set(values || []);
+      container.querySelectorAll("button[data-value]").forEach(btn => {
+        const val = btn.dataset.value;
+        const on = val === "" ? selected.size === 0 : selected.has(val);
+        btn.setAttribute("aria-pressed", String(on));
+      });
+    };
+
+    if (el.searchInput.value !== f.query) el.searchInput.value = f.query;
+    syncSingle(el.tipoSegmented, f.tipo);
+    syncSingle(el.jornadaSegmented, f.jornada);
+    syncSingle(el.modalidadGroup, f.modalidad);
+    syncMulti(el.filterSeniority, f.seniority);
+    syncMulti(el.filterEstadoAcademico, f.estadoAcademico);
+    syncMulti(el.filterIdioma, f.idioma);
+    el.filterFuente.value = f.fuente;
+    el.filterMinSalary.value = String(f.minSalary || 0);
+    el.sortSelect.value = f.sort || "recent";
+
+    const activeCount = offerDomain.getActiveFilterCount(f);
+    el.clearFiltersBtn.hidden = activeCount === 0;
+    el.filtersCountBadge.textContent = activeCount ? String(activeCount) : "";
+  }
+  // #endregion Overview, KPIs, Pipeline & Filters
+
+  // #region Cards & Empty State Rendering
+  function buildOfferCardHtml(offer, index) {
+    const { esc, isUnsetText, formatDateEs, listJoinEs } = utils;
+    const tracking = store.getTracking(offer.id);
+    const missingCard = offerDomain.getMissingFieldsForCard(offer);
     const salaryMissing = offerDomain.isSalaryMissing(offer);
-    const { esc } = utils;
-    const { WARNING_ICON_SVG } = config;
+    const closingInfo = offerDomain.getClosingInfo(offer);
+    const createdDate = offerDomain.getCreatedDate(offer);
+    const saved = tracking.status === "Guardada";
+    const meta = [
+      offer.tipo_oportunidad,
+      offer.jornada,
+      offerDomain.formatModalidad(offer),
+      offer.seniority,
+    ].filter(val => val && !isUnsetText(val));
 
-    // Resumen y link se reservan para el modal al hacer clic en la tarjeta.
     return `
-      <article
-        class="offer-card ${tr.status === "Descartada" ? "is-discarded" : ""}"
-        data-id="${esc(offer.id)}"
-        tabindex="0"
-        role="button"
-        aria-label="Abrir detalle de ${esc(offer.cargo)}"
-      >
-        <div class="card-top">
-          <div>
-            <div class="card-company-row">
-              <span class="card-company">${esc(offer.empresa)}</span>
-              ${offer.fuente ? `<span class="source-badge">${esc(offer.fuente)}</span>` : ""}
-            </div>
-            <h3 class="card-title">${esc(offer.cargo)}</h3>
-          </div>
-          <div class="card-top-right">
-            ${
-              missing.length > 0
-                ? `<span class="warning-dot" title="Falta especificar: ${esc(missing.join(", "))}" aria-label="Falta información importante: ${esc(missing.join(", "))}">${WARNING_ICON_SVG}</span>`
-                : ""
-            }
-            <span class="status-pill status-${esc(tr.status)}">${esc(tr.status)}</span>
-          </div>
+      <article class="of" data-id="${esc(offer.id)}" data-st="${esc(tracking.status)}" style="--i:${Math.min(index, 9)}">
+        <div class="of__head">
+          <span class="of__co">${esc(offer.empresa)}</span>
+          ${offer.fuente ? `<span class="of__src">${esc(offer.fuente)}</span>` : ""}
+          <span class="st">${esc(tracking.status)}</span>
         </div>
-
-        <div class="card-salary ${salaryMissing ? "card-salary-missing" : ""}">${esc(offerDomain.formatSalary(offer))}</div>
-
-        <div class="card-meta-row">
-          <span class="badge ${tipoBadge}">${esc(offer.tipo_oportunidad)}</span>
-          <span class="badge">${esc(offer.jornada)}</span>
-          <span class="badge">${esc(offerDomain.formatModalidad(offer))}</span>
-          <span class="badge">${esc(offer.seniority)}</span>
-        </div>
-
-        <div class="card-location">${esc(offer.ubicacion)}</div>
-
-        <div class="card-details-strip">
-          ${offer.estado_academico ? `<div class="card-detail-item"><span>Académico:</span> ${esc(offer.estado_academico)}</div>` : ""}
-          ${offer.idioma_requerido ? `<div class="card-detail-item"><span>Idioma:</span> ${esc(offer.idioma_requerido)}</div>` : ""}
-          ${offer.duracion ? `<div class="card-detail-item"><span>Duración:</span> ${esc(offer.duracion)}</div>` : ""}
-        </div>
-
-        ${
-          missing.length > 0
-            ? `<div class="missing-warning">${WARNING_ICON_SVG}<span><strong>Falta en el aviso:</strong> ${esc(missing.join(" · "))}</span></div>`
-            : ""
-        }
-
-        ${
-          offer.nota_agente
-            ? `<div class="agent-box"><strong>Nota del agente</strong>${esc(offer.nota_agente)}</div>`
-            : ""
-        }
-
-        <div class="card-tags">
-          ${(offer.tags || []).map(tag => `<span class="card-tag">${esc(tag)}</span>`).join("")}
-        </div>
-
-        <div class="card-foot">
-          <div class="card-dates">
-            ${created ? `<span>Creada: ${esc(created)}</span>` : ""}
-            ${closing ? `<span class="${closingSoon ? "date-closing-soon" : ""}">Cierra: ${esc(closing)}</span>` : ""}
-          </div>
-          <span class="card-cta">Ver resumen y link →</span>
+        <h3 class="of__title">
+          <button type="button" class="of__open" data-open="${esc(offer.id)}">${esc(offer.cargo)}</button>
+        </h3>
+        <p class="salary${salaryMissing ? " is-missing" : ""}">
+          ${salaryMissing ? icon("alert") : ""}${esc(offerDomain.formatSalary(offer))}
+        </p>
+        <ul class="meta">${meta.map(item => `<li>${esc(item)}</li>`).join("")}</ul>
+        ${offer.ubicacion && !isUnsetText(offer.ubicacion) ? `<p class="loc">${icon("pin")}${esc(offer.ubicacion)}</p>` : ""}
+        ${missingCard.length ? `<p class="missing">${icon("alert")}<span><b>Faltan datos:</b> ${esc(listJoinEs(missingCard))}</span></p>` : ""}
+        ${offer.nota_agente ? `<div class="note"><span class="note__k">Nota del agente IA</span><p>${esc(offer.nota_agente)}</p></div>` : ""}
+        ${(offer.tags || []).length ? `<ul class="tags">${offer.tags.slice(0, 6).map(tag => `<li>${esc(tag)}</li>`).join("")}</ul>` : ""}
+        <div class="of__foot">
+          <span>${createdDate ? `Creada el ${esc(formatDateEs(createdDate))}` : ""}</span>
+          <span class="${closingInfo.cls}">${esc(closingInfo.text)}</span>
+          <button type="button" class="save" data-save="${esc(offer.id)}" aria-pressed="${saved}" aria-label="${saved ? "Quitar de guardadas" : "Guardar oferta"}: ${esc(offer.cargo)}">
+            ${icon("bookmark")}${saved ? "Guardada" : "Guardar"}
+          </button>
         </div>
       </article>
     `;
   }
 
   function renderGrid() {
-    renderScopeHeader();
     const { state } = store;
-    const offers = store.getOffers();
-    const filtered = offerDomain.filterAndSortOffers(offers, state.filters, store.getTracking);
-    const labelUnit = state.activeScope === "international" ? "ofertas internacionales" : "ofertas";
-    el.resultsCount.textContent = `${filtered.length} de ${offers.length} ${labelUnit}`;
+    const allOffers = store.getOffers();
+    const baseFilters = { ...state.filters, estado: "" };
+    const filteredBase = offerDomain.filterAndSortOffers(
+      allOffers,
+      baseFilters,
+      id => store.getTracking(id)
+    );
+    const list = offerDomain.filterAndSortOffers(
+      allOffers,
+      state.filters,
+      id => store.getTracking(id)
+    );
 
-    if (offers.length === 0 && state.activeScope === "international") {
-      el.cardGrid.innerHTML = `
-        <div class="empty-box">
-          <strong>Aún no hay ofertas internacionales cargadas.</strong>
-          <p>${config.INTERNATIONAL_SOURCES.length} fuentes internacionales configuradas (${config.INTERNATIONAL_SOURCES.join(", ")}). Puedes iniciar una búsqueda con el agente o adjuntar un archivo JSON manualmente.</p>
-          <div class="empty-box-actions">
-            <button type="button" class="btn btn-primary" data-action="open-intl-import">Adjuntar JSON internacional</button>
-          </div>
-        </div>`;
-      return;
+    renderStatusTabs(filteredBase);
+    el.cardGrid.innerHTML = list.map(buildOfferCardHtml).join("");
+    el.emptyState.hidden = list.length > 0;
+
+    if (list.length === 0) {
+      const noneLoaded = allOffers.length === 0;
+      el.emptyTitle.textContent = noneLoaded
+        ? "Todavía no hay ofertas aquí"
+        : "Ninguna oferta coincide";
+      el.emptyText.textContent = noneLoaded
+        ? "Adjunta el JSON que te entregó tu agente de IA para verlas en esta lista."
+        : "Prueba con menos filtros, otro estado o una palabra distinta.";
+      el.emptyActionBtn.textContent = noneLoaded ? "Adjuntar JSON" : "Limpiar filtros";
+      el.emptyActionBtn.dataset.action = noneLoaded ? "import" : "clear";
     }
 
-    if (filtered.length === 0) {
-      el.cardGrid.innerHTML = `
-        <div class="empty-box">
-          <strong>No se encontraron ofertas con estos filtros.</strong>
-          <p>Ajusta los criterios de la barra lateral o adjunta un nuevo archivo JSON.</p>
-        </div>`;
-      return;
-    }
-
-    el.cardGrid.innerHTML = filtered.map(renderOfferCard).join("");
+    el.resultsCount.innerHTML = `<strong>${list.length}</strong> de ${allOffers.length} ${allOffers.length === 1 ? "oferta" : "ofertas"}`;
+    el.filtersDoneBtn.textContent = `Ver ${list.length} ${list.length === 1 ? "oferta" : "ofertas"}`;
+    renderActiveChips();
+    syncFilterControls();
   }
-  // #endregion Offer Cards & Grid
+  // #endregion Cards & Empty State Rendering
 
   // #region Detail Modal Rendering
-  function renderCompanyReviewSection(companyName) {
-    const companyInfo = store.findCompanyReview(companyName);
-    if (!companyInfo) return "";
-
-    const webHref = companyInfo.web ? utils.safeUrl(companyInfo.web) : "#";
-    const { esc } = utils;
+  function buildCompanyHtml(company) {
+    if (!company) return "";
+    const { esc, safeUrl } = utils;
+    const webHref = company.web ? safeUrl(company.web) : "#";
+    const hasWeb = webHref !== "#";
 
     return `
-      <div>
-        <h3 class="section-heading">Reseña general de la empresa</h3>
-        <div class="company-review-card">
-          <div class="company-review-meta">
-            ${companyInfo.rubro ? `<span><strong>Rubro:</strong> ${esc(companyInfo.rubro)}</span>` : ""}
-            ${companyInfo.ubicacion_referencia ? `<span><strong>Base:</strong> ${esc(companyInfo.ubicacion_referencia)}</span>` : ""}
-            ${webHref !== "#" ? `<a href="${esc(webHref)}" target="_blank" rel="noopener noreferrer">Sitio web ↗</a>` : ""}
+      <div class="dsec">
+        <span class="dsec__k">La empresa</span>
+        <div class="company">
+          <div class="company__row">
+            ${company.rubro ? `<span><b>Rubro:</b> ${esc(company.rubro)}</span>` : ""}
+            ${company.ubicacion_referencia ? `<span><b>Base:</b> ${esc(company.ubicacion_referencia)}</span>` : ""}
+            ${hasWeb ? `<a class="company__web" href="${esc(webHref)}" target="_blank" rel="noopener noreferrer">Sitio web ↗</a>` : ""}
           </div>
-          <p class="company-review-text">${esc(companyInfo.resena || "")}</p>
+          ${company.resena ? `<p>${esc(company.resena)}</p>` : ""}
         </div>
-      </div>`;
+      </div>
+    `;
   }
 
-  function renderDetailModal(offer, callbacks = {}) {
-    if (!offer) return;
-    const tr = store.getTracking(offer.id);
-    const href = utils.safeUrl(offer.link);
-    const created = offerDomain.getCreatedDate(offer);
-    const closing = offer.fecha_cierre || "No especificada";
+  function renderDetailModal(offer) {
+    const { esc, safeUrl, isUnsetText, formatDateEs, listJoinEs } = utils;
+    const tracking = store.getTracking(offer.id);
+    const company = store.findCompanyReview(offer.empresa);
     const missing = offerDomain.getMissingFields(offer);
     const salaryMissing = offerDomain.isSalaryMissing(offer);
-    const freqMissing = offerDomain.isFreqMissing(offer);
-    const durMissing = offerDomain.isDurationMissing(offer);
-    const closingMissing = !String(offer.fecha_cierre || "").trim();
-    const { esc } = utils;
-    const { WARNING_ICON_SVG } = config;
+    const closingInfo = offerDomain.getClosingInfo(offer);
+    const createdDate = offerDomain.getCreatedDate(offer);
+    const safeHref = safeUrl(offer.link);
+    const hasLink = safeHref !== "#";
 
-    el.detailEyebrow.textContent =
-      `${offer.empresa} · ${offer.ubicacion}${offer.fuente ? ` · Fuente: ${offer.fuente}` : ""}`;
+    const fact = (label, value, isRaw = false) =>
+      `<div><dt>${label}</dt><dd>${isRaw ? value : esc(value || "No especificado")}</dd></div>`;
+
+    el.detailEyebrow.textContent = [offer.empresa, offer.ubicacion, offer.fuente]
+      .filter(v => v && !isUnsetText(v))
+      .join(" · ");
     el.detailTitle.textContent = offer.cargo;
 
     el.detailBody.innerHTML = `
-      ${
-        missing.length > 0
-          ? `<div class="missing-warning">${WARNING_ICON_SVG}<span><strong>Información faltante en el aviso original:</strong> ${esc(missing.join(", "))}. Conviene confirmarlo con la empresa o reclutador.</span></div>`
-          : ""
-      }
-
-      <div class="detail-facts">
-        <div class="fact-cell ${salaryMissing ? "fact-cell-missing" : ""}"><span>Rango salarial</span><strong style="${salaryMissing ? "" : "color: var(--emerald)"}">${esc(offerDomain.formatSalary(offer))}</strong></div>
-        <div class="fact-cell"><span>Tipo y jornada</span><strong>${esc(offer.tipo_oportunidad)} · ${esc(offer.jornada)}</strong></div>
-        <div class="fact-cell ${freqMissing ? "fact-cell-missing" : ""}"><span>Modalidad / Presencialidad</span><strong>${esc(offerDomain.formatModalidad(offer))}</strong></div>
-        <div class="fact-cell"><span>Seniority / Estado académico</span><strong>${esc(offer.seniority)} · ${esc(offer.estado_academico || "No especificado")}</strong></div>
-        <div class="fact-cell"><span>Idioma requerido</span><strong>${esc(offer.idioma_requerido || "No especificado")}</strong></div>
-        <div class="fact-cell ${durMissing ? "fact-cell-missing" : ""}"><span>Duración</span><strong>${esc(offer.duracion || "No especificada")}</strong></div>
-        <div class="fact-cell"><span>Fecha de creación</span><strong>${esc(created || "No especificada")}</strong></div>
-        <div class="fact-cell ${closingMissing ? "fact-cell-missing" : ""}"><span>Fecha de cierre</span><strong class="${offerDomain.isClosingSoon(offer.fecha_cierre) ? "date-closing-soon" : ""}">${esc(closing)}</strong></div>
-        <div class="fact-cell"><span>Fuente</span><strong>${esc(offer.fuente || "No especificada")}</strong></div>
-      </div>
-
-      ${
-        offer.nota_agente
-          ? `
-        <div>
-          <h3 class="section-heading">Nota del agente</h3>
-          <div class="agent-box">${esc(offer.nota_agente)}</div>
-        </div>`
-          : ""
-      }
-
-      <div>
-        <h3 class="section-heading">Resumen de la oferta</h3>
-        <p class="resumen-text">${esc(offer.resumen || "Sin resumen disponible.")}</p>
-      </div>
-
-      ${renderCompanyReviewSection(offer.empresa)}
-
-      <div>
-        <h3 class="section-heading">Enlace de postulación</h3>
-        <div class="link-panel">
-          <span class="link-raw">${esc(offer.link || "Enlace no disponible")}</span>
-          <div class="link-actions">
-            <button type="button" class="btn btn-outline" id="copyUrlBtn">Copiar</button>
-            <a class="btn btn-primary" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Abrir oferta ↗</a>
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <h3 class="section-heading">Skills / Tags</h3>
-        <div class="card-tags">
-          ${(offer.tags || []).map(tag => `<span class="card-tag">${esc(tag)}</span>`).join("")}
-        </div>
-      </div>
-
-      <div>
-        <h3 class="section-heading">Estado</h3>
-        <div class="status-bar-picker" id="modalStatusPicker">
+      <div class="dsec">
+        <span class="dsec__k" id="detailStatusLabel">Estado de tu postulación</span>
+        <div class="statuspick" role="group" aria-labelledby="detailStatusLabel">
           ${config.STATUSES.map(
-            status => `
-            <button
-              type="button"
-              class="status-btn ${tr.status === status ? "active" : ""}"
-              data-status="${esc(status)}"
-            >${esc(status)}</button>`
+            st =>
+              `<button type="button" data-st="${esc(st)}" data-set-status="${esc(st)}" aria-pressed="${tracking.status === st}">${esc(st)}</button>`
           ).join("")}
         </div>
       </div>
 
-      <div>
-        <h3 class="section-heading">Notas personales</h3>
-        <textarea class="note-input" id="modalNoteInput" placeholder="Escribe tus comentarios sobre esta postulación...">${esc(tr.note || "")}</textarea>
+      ${
+        missing.length
+          ? `<p class="missing">${icon("alert")}<span><b>Faltan datos:</b> ${esc(listJoinEs(missing))}. Pregúntalos antes de postular.</span></p>`
+          : ""
+      }
+
+      <dl class="facts">
+        ${fact("Sueldo", `<span class="salary${salaryMissing ? " is-missing" : ""}">${esc(offerDomain.formatSalary(offer))}</span>`, true)}
+        ${fact("Tipo y jornada", [offer.tipo_oportunidad, offer.jornada].filter(Boolean).join(" · "))}
+        ${fact("Modalidad", offerDomain.formatModalidad(offer))}
+        ${fact("Seniority y estado académico", [offer.seniority, offer.estado_academico].filter(Boolean).join(" · "))}
+        ${fact("Idioma requerido", offer.idioma_requerido)}
+        ${fact("Duración", isUnsetText(offer.duracion) ? "" : offer.duracion)}
+        ${fact("Creada", formatDateEs(createdDate, true))}
+        ${fact("Cierre", offer.fecha_cierre ? `${formatDateEs(offer.fecha_cierre, true)}${closingInfo.cls === "soon" ? ` · ${closingInfo.text.toLowerCase()}` : ""}` : "")}
+        ${fact("Fuente", offer.fuente)}
+      </dl>
+
+      ${offer.nota_agente ? `<div class="note"><span class="note__k">Nota del agente IA</span><p>${esc(offer.nota_agente)}</p></div>` : ""}
+
+      ${offer.resumen ? `<div class="dsec"><span class="dsec__k">Resumen de la oferta</span><p class="prose">${esc(offer.resumen)}</p></div>` : ""}
+
+      ${(offer.tags || []).length ? `<div class="dsec"><span class="dsec__k">Skills</span><ul class="tags">${offer.tags.map(tag => `<li>${esc(tag)}</li>`).join("")}</ul></div>` : ""}
+
+      ${buildCompanyHtml(company)}
+
+      <div class="dsec">
+        <span class="dsec__k">Enlace de postulación</span>
+        ${
+          hasLink
+            ? `<div class="linkrow">
+                <input type="text" readonly value="${esc(safeHref)}" aria-label="Enlace de la oferta" id="detailLinkInput" />
+                <button type="button" class="btn btn--secondary btn--sm" id="detailCopyLinkBtn">${icon("copy")}Copiar enlace</button>
+                <a class="btn btn--primary btn--sm" href="${esc(safeHref)}" target="_blank" rel="noopener noreferrer">${icon("external")}Abrir oferta</a>
+              </div>`
+            : `<p class="missing">${icon("alert")}<span>La oferta no trae un enlace válido.</span></p>`
+        }
       </div>
+
+      <label class="dsec">
+        <span class="dsec__k">Tus notas</span>
+        <textarea class="ta" id="detailNoteInput" placeholder="Qué te gustó, a quién contactaste, cuándo es la entrevista">${esc(tracking.note || "")}</textarea>
+        <span class="saved-hint" id="detailNoteHint" aria-live="polite"></span>
+      </label>
     `;
 
-    document.getElementById("copyUrlBtn")?.addEventListener("click", async () => {
-      const copied = await utils.copyToClipboard(offer.link || "");
-      showToast(copied ? "Enlace copiado." : "No se pudo copiar el enlace.");
-    });
-
-    document.getElementById("modalStatusPicker")?.addEventListener("click", event => {
-      const btn = event.target.closest("[data-status]");
-      if (!btn) return;
-      store.updateTracking(offer.id, { status: btn.dataset.status });
-      store.persist();
-      if (typeof callbacks.onTrackingChange === "function") {
-        callbacks.onTrackingChange();
-      }
-      renderDetailModal(offer, callbacks);
-      showToast(`Estado cambiado a "${btn.dataset.status}"`);
-    });
-
-    document.getElementById("modalNoteInput")?.addEventListener("input", event => {
-      store.updateTracking(offer.id, { note: event.target.value });
-      store.persist();
-    });
+    el.detailBody.scrollTop = 0;
   }
   // #endregion Detail Modal Rendering
 
   ns.ui = Object.freeze({
     el,
+    icon,
     applyTheme,
     showToast,
+    setFiltersDrawerOpen,
+    renderOverview,
     renderSourceFilter,
     renderStatusTabs,
     renderSkillCloud,
-    renderScopeHeader,
-    renderOfferCard,
+    renderActiveChips,
+    syncFilterControls,
     renderGrid,
     renderDetailModal,
   });

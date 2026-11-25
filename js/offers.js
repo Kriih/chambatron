@@ -34,31 +34,51 @@
 
   function getMissingFields(offer) {
     const missing = [];
-    if (isSalaryMissing(offer)) missing.push("Sueldo");
-    if (isFreqMissing(offer)) missing.push("Días presenciales");
-    if (!String(offer.fecha_cierre || "").trim()) missing.push("Fecha de cierre");
-    if (isDurationMissing(offer)) missing.push("Duración");
-    if (utils.safeUrl(offer.link) === "#") missing.push("Enlace");
-    if (!String(offer.resumen || "").trim()) missing.push("Resumen");
+    if (isSalaryMissing(offer)) missing.push("sueldo");
+    if (isFreqMissing(offer)) missing.push("días presenciales");
+    if (!String(offer.fecha_cierre || "").trim()) missing.push("fecha de cierre");
+    if (isDurationMissing(offer)) missing.push("duración");
+    if (utils.safeUrl(offer.link) === "#") missing.push("enlace");
+    if (!String(offer.resumen || "").trim()) missing.push("resumen");
     return missing;
+  }
+
+  function getMissingFieldsForCard(offer) {
+    return getMissingFields(offer).filter(field => field !== "sueldo");
   }
 
   function getCreatedDate(offer) {
     return offer.fecha_creacion || offer.fecha_publicacion || "";
   }
 
+  function daysUntilDate(dateStr, nowMs = Date.now()) {
+    const date = utils.parseIsoDate(dateStr);
+    if (!date) return null;
+    const today = new Date(nowMs);
+    today.setHours(0, 0, 0, 0);
+    return Math.round((date.getTime() - today.getTime()) / MS_PER_DAY);
+  }
+
   function isClosingSoon(fechaCierre, nowMs = Date.now()) {
-    if (!fechaCierre) return false;
-    const target = new Date(`${fechaCierre}T23:59:59`);
-    if (Number.isNaN(target.getTime())) return false;
-    const diffDays = (target.getTime() - nowMs) / MS_PER_DAY;
-    return diffDays >= 0 && diffDays <= CLOSING_SOON_DAYS;
+    const diffDays = daysUntilDate(fechaCierre, nowMs);
+    return diffDays !== null && diffDays >= 0 && diffDays <= CLOSING_SOON_DAYS;
+  }
+
+  function getClosingInfo(offer, nowMs = Date.now()) {
+    const days = daysUntilDate(offer.fecha_cierre, nowMs);
+    if (days === null) return { text: "Sin fecha de cierre", cls: "" };
+    if (days < 0) return { text: `Cerró el ${utils.formatDateEs(offer.fecha_cierre)}`, cls: "past" };
+    if (days === 0) return { text: "Cierra hoy", cls: "soon" };
+    if (days <= CLOSING_SOON_DAYS) {
+      return { text: `Cierra en ${days} ${days === 1 ? "día" : "días"}`, cls: "soon" };
+    }
+    return { text: `Cierra el ${utils.formatDateEs(offer.fecha_cierre)}`, cls: "" };
   }
 
   function formatModalidad(offer) {
     const mod = offer.modalidad || "";
     const freq = offer.frecuencia_presencial || "";
-    if (!freq || mod.toLowerCase() === "remoto") return mod;
+    if (!freq || mod.toLowerCase() === "remoto" || utils.isUnsetText(freq)) return mod;
     return `${mod} · ${freq}`;
   }
 
@@ -314,20 +334,23 @@
       .sort((a, b) => compareOffers(a, b, filters.sort));
   }
 
-  function hasActiveFilters(filters) {
-    return Boolean(
-      filters.query ||
-      filters.tipo ||
-      filters.jornada ||
-      filters.modalidad ||
-      filters.seniority.length > 0 ||
-      filters.estadoAcademico.length > 0 ||
-      filters.idioma.length > 0 ||
-      filters.fuente ||
-      filters.estado ||
-      filters.minSalary > 0 ||
-      filters.tag
+  function getActiveFilterCount(filters) {
+    return (
+      (filters.query ? 1 : 0) +
+      (filters.tipo ? 1 : 0) +
+      (filters.jornada ? 1 : 0) +
+      (filters.modalidad ? 1 : 0) +
+      (filters.seniority?.length || 0) +
+      (filters.estadoAcademico?.length || 0) +
+      (filters.idioma?.length || 0) +
+      (filters.fuente ? 1 : 0) +
+      (filters.minSalary > 0 ? 1 : 0) +
+      (filters.tag ? 1 : 0)
     );
+  }
+
+  function hasActiveFilters(filters) {
+    return getActiveFilterCount(filters) > 0 || Boolean(filters.estado);
   }
 
   function countOffersByStatus(offers, getTrackingFn) {
@@ -373,8 +396,11 @@
     isFreqMissing,
     isDurationMissing,
     getMissingFields,
+    getMissingFieldsForCard,
     getCreatedDate,
+    daysUntilDate,
     isClosingSoon,
+    getClosingInfo,
     formatModalidad,
     salaryClpApprox,
     formatSalary,
@@ -391,6 +417,7 @@
     parseJsonOffers,
     detectScopeFromRawJson,
     filterAndSortOffers,
+    getActiveFilterCount,
     hasActiveFilters,
     countOffersByStatus,
     getTopSkillTags,

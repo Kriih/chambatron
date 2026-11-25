@@ -159,6 +159,11 @@
     const savedTheme = localStorage.getItem(config.STORAGE.THEME);
     onApplyTheme(savedTheme === "light" ? "light" : "dark");
 
+    const savedSort = localStorage.getItem(config.STORAGE.SORT);
+    if (savedSort) {
+      state.filters.sort = savedSort;
+    }
+
     const seedOffers = offerDomain.getInitialOffers(window);
     const seedIntlOffers = offerDomain.getInitialInternationalOffers(window);
 

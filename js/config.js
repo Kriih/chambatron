@@ -12,12 +12,15 @@
     TRACKING          : "chambatron_tracking_v1",
     THEME             : "chambatron_theme_v1",
     PREFS             : "chambatron_preferences_v1",
+    SORT              : "chambatron_sort_v1",
   });
 
   const SEEDS = Object.freeze({
     CURRENT_LOCAL_TAG : "demo-mock-v1",
     CURRENT_INTL_TAG  : "internacionales-v1",
   });
+
+  const SOON_DAYS = 5;
 
   const STATUSES = Object.freeze([
     "Nueva",
@@ -49,6 +52,21 @@
     "LinkedIn Global",
   ]);
 
+  const SCOPE_COPY = Object.freeze({
+    local : Object.freeze({
+      file  : "ofertas.acumuladas.json",
+      title : "Ofertas en Chile",
+      lede  : n =>
+        `${n} ${n === 1 ? "oferta" : "ofertas"} que tu agente de IA encontró a partir de tu CV, en ${KNOWN_SOURCES.length} bolsas de empleo de Chile.`,
+    }),
+    international : Object.freeze({
+      file  : "ofertas.internacionales.json",
+      title : "Ofertas internacionales",
+      lede  : n =>
+        `${n} ${n === 1 ? "vacante remota" : "vacantes remotas"} fuera de Chile, en un listado aparte de tu búsqueda nacional. ${INTERNATIONAL_SOURCES.length} fuentes configuradas.`,
+    }),
+  });
+
   const CURRENCY_RATES = Object.freeze({
     USD : 950,
     EUR : 1030,
@@ -68,19 +86,16 @@
   });
 
   const WARNING_ICON_SVG =
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-    'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>' +
-    '<line x1="12" y1="9" x2="12" y2="13"/>' +
-    '<line x1="12" y1="17" x2="12.01" y2="17"/>' +
-    "</svg>";
+    '<svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>';
 
   ns.config = Object.freeze({
     STORAGE,
     SEEDS,
+    SOON_DAYS,
     STATUSES,
     KNOWN_SOURCES,
     INTERNATIONAL_SOURCES,
+    SCOPE_COPY,
     CURRENCY_RATES,
     DEFAULT_PREFS_LISTS,
     WARNING_ICON_SVG,

@@ -160,3 +160,42 @@ test("offers.computeOffersSignature and isOnlyMockOffers detect external vs mock
   assert.equal(offers.computeOffersSignature([]), "empty");
   assert.notEqual(offers.computeOffersSignature(mocks), offers.computeOffersSignature(reals));
 });
+
+test("v2 helpers format Spanish lists, closing countdowns, active filter counts and JSON highlights", () => {
+  assert.equal(utils.listJoinEs(["sueldo"]), "sueldo");
+  assert.equal(utils.listJoinEs(["sueldo", "enlace"]), "sueldo y enlace");
+  assert.equal(utils.listJoinEs(["sueldo", "duración", "enlace"]), "sueldo, duración y enlace");
+
+  const highlighted = utils.highlightJsonHtml({ ok: true, count: 3, label: "hola" });
+  assert.match(highlighted, /class="j-k"/);
+  assert.match(highlighted, /class="j-l"/);
+  assert.match(highlighted, /class="j-n"/);
+  assert.match(highlighted, /class="j-s"/);
+
+  const now = new Date(2026, 10, 25, 12, 0, 0).getTime();
+  assert.deepEqual({ ...offers.getClosingInfo({ fecha_cierre: "2026-11-25" }, now) }, {
+    text : "Cierra hoy",
+    cls  : "soon",
+  });
+  assert.deepEqual({ ...offers.getClosingInfo({ fecha_cierre: "2026-11-28" }, now) }, {
+    text : "Cierra en 3 días",
+    cls  : "soon",
+  });
+  assert.equal(offers.getClosingInfo({ fecha_cierre: "" }, now).text, "Sin fecha de cierre");
+
+  assert.equal(
+    offers.getActiveFilterCount({
+      query           : "python",
+      tipo            : "Trabajo",
+      jornada         : "",
+      modalidad       : "Remoto",
+      seniority       : ["Junior", "Práctica"],
+      estadoAcademico : [],
+      idioma          : ["Inglés"],
+      fuente          : "",
+      minSalary       : 400000,
+      tag             : "SQL",
+    }),
+    8
+  );
+});
