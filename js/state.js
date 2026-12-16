@@ -11,7 +11,7 @@
       query           : "",
       tipo            : "",
       jornada         : "",
-      modalidad       : "",
+      modalidad       : [],
       seniority       : [],
       estadoAcademico : [],
       idioma          : [],

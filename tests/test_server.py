@@ -260,6 +260,80 @@ class ServerHttpEndpointsTest(unittest.TestCase):
         status, payload = self._request("POST", "/api/desconocida", body=b"{}")
         self.assertEqual(status, 404)
         self.assertFalse(payload["ok"])
+
+    def test_vigia_endpoints_save_config_and_never_expose_secrets(self) -> None:
+        status, initial = self._request("GET", "/api/vigia")
+        self.assertEqual(status, 200)
+        self.assertTrue(initial["ok"])
+        self.assertFalse(initial["config"]["enabled"])
+        self.assertFalse(initial["secrets"]["has_gemini_api_key"])
+
+        save_body = {
+            "config" : {
+                "enabled"          : True,
+                "interval_minutes" : 15,
+                "imap_user"        : "dev@gmail.com",
+                "gemini_model"     : "gemini-4-hydrogen",
+                "discord_mention"  : "@everyone",
+            },
+            "secrets" : {
+                "imap_password"       : "super-secret-imap",
+                "gemini_api_key"      : "super-secret-gemini",
+                "discord_webhook_url" : "https://discord.com/api/webhooks/99/super-secret-discord",
+            },
+        }
+        status, saved = self._request(
+            "POST",
+            "/api/vigia/config",
+            body=json.dumps(save_body).encode("utf-8"),
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(saved["ok"])
+        self.assertTrue(saved["config"]["enabled"])
+        self.assertTrue(saved["secrets"]["has_imap_password"])
+        self.assertTrue(saved["secrets"]["has_gemini_api_key"])
+        self.assertTrue(saved["secrets"]["has_discord_webhook"])
+
+        serialized = json.dumps(saved)
+        self.assertNotIn("super-secret-imap", serialized)
+        self.assertNotIn("super-secret-gemini", serialized)
+        self.assertNotIn("super-secret-discord", serialized)
+
+        # Verificar que vigia.secretos.json y vigia.config.json nunca se listan ni se sirven
+        status, files_payload = self._request("GET", "/api/data-files")
+        self.assertEqual(status, 200)
+        listed_names = [f["name"] for f in files_payload["files"]]
+        self.assertNotIn("vigia.secretos.json", listed_names)
+        self.assertNotIn("vigia.config.json", listed_names)
+
+        sec_status, sec_payload = self._request("GET", "/api/personal-data/vigia.secretos.json")
+        self.assertEqual(sec_status, 404)
+        self.assertFalse(sec_payload["ok"])
+
+        # Probar validación de objetivo inválido en /api/vigia/test
+        bad_test_status, bad_test_payload = self._request(
+            "POST",
+            "/api/vigia/test",
+            body=json.dumps({"target": "otro"}).encode("utf-8"),
+        )
+        self.assertEqual(bad_test_status, 400)
+        self.assertFalse(bad_test_payload["ok"])
+
+        # Probar validación de connect-gmail con contraseña de formato incorrecto
+        bad_gmail_status, bad_gmail_payload = self._request(
+            "POST",
+            "/api/vigia/connect-gmail",
+            body=json.dumps({"email": "dev@gmail.com", "app_password": "123"}).encode("utf-8"),
+        )
+        self.assertEqual(bad_gmail_status, 400)
+        self.assertFalse(bad_gmail_payload["ok"])
+
+        # Probar disconnect-email
+        disc_status, disc_payload = self._request("POST", "/api/vigia/disconnect-email", body=b"{}")
+        self.assertEqual(disc_status, 200)
+        self.assertTrue(disc_payload["ok"])
+        self.assertFalse(disc_payload["email_connected"])
+        self.assertFalse(disc_payload["secrets"]["has_imap_password"])
 # endregion Tests
 
 

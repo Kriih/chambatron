@@ -312,6 +312,12 @@
     transform : scale(.94);
   }
 
+  .icon-btn--sent[aria-pressed="true"] {
+    background   : var(--c-sky);
+    border-color : var(--c-sky);
+    color        : var(--action-ink);
+  }
+
   .linkbtn {
     border                : 0;
     background            : none;
@@ -1140,6 +1146,14 @@
     text-decoration : line-through;
   }
 
+  .of__actions {
+    display             : inline-flex;
+    align-items         : center;
+    flex-wrap           : wrap;
+    gap                 : var(--s-2);
+    margin-inline-start : auto;
+  }
+
   .save {
     position      : relative;
     z-index       : 1;
@@ -1147,7 +1161,6 @@
     align-items   : center;
     gap           : 6px;
     height        : 32px;
-    margin-left   : auto;
     padding       : 0 12px;
     border        : 1px solid var(--line-strong);
     border-radius : 999px;
@@ -1157,6 +1170,7 @@
     font-weight   : 500;
     cursor        : pointer;
     transition    : background-color var(--dur) var(--ease),
+                    border-color var(--dur) var(--ease),
                     color var(--dur) var(--ease),
                     transform var(--dur) var(--ease);
   }
@@ -1177,6 +1191,16 @@
 
   .save[aria-pressed="true"] .i {
     fill : currentColor;
+  }
+
+  .save--sent[aria-pressed="true"] {
+    background   : var(--c-sky);
+    border-color : var(--c-sky);
+    color        : var(--action-ink);
+  }
+
+  .save--sent[aria-pressed="true"] .i {
+    fill : none;
   }
 
   .save .i {
@@ -1272,6 +1296,13 @@
     gap             : 16px;
     padding         : 24px 24px 20px;
     border-bottom   : 1px solid var(--line);
+  }
+
+  .dlg__actions {
+    display     : inline-flex;
+    align-items : center;
+    gap         : var(--s-2);
+    flex        : none;
   }
 
   .dlg__head h2 {
@@ -1889,6 +1920,504 @@
     flex : 1 1 100%;
   }
 
+  /* Vigía View */
+  .pgrid--3 {
+    grid-template-columns : repeat(3, minmax(0, 1fr));
+  }
+
+  .field-row {
+    display         : flex;
+    align-items     : center;
+    justify-content : space-between;
+    gap             : 8px;
+  }
+
+  .vigia-notice {
+    margin-bottom : 20px;
+    padding       : 14px 18px;
+    border        : 1px solid color-mix(in oklab, var(--c-amber) 38%, transparent);
+    border-radius : var(--r-md);
+    background    : color-mix(in oklab, var(--c-amber) 11%, transparent);
+    color         : var(--c-amber);
+    font-size     : 14px;
+    line-height   : 1.5;
+  }
+
+  .vigia-notice code {
+    font-family : var(--font-mono);
+  }
+
+  .vigia-secret-pill {
+    font-style    : normal;
+    padding       : 2px 8px;
+    border        : 1px solid var(--line-strong);
+    border-radius : 999px;
+    color         : var(--muted);
+    font          : 500 11px/1.3 var(--font-mono);
+  }
+
+  .vigia-secret-pill.is-saved {
+    border-color : color-mix(in oklab, var(--c-mint) 40%, transparent);
+    background   : color-mix(in oklab, var(--c-mint) 14%, transparent);
+    color        : var(--c-mint);
+  }
+
+  .vigia-hint {
+    margin      : 0;
+    color       : var(--muted);
+    font-size   : 13px;
+    line-height : 1.5;
+  }
+
+  .vigia-hint code {
+    font-family : var(--font-mono);
+    color       : var(--ink);
+  }
+
+  .vigia-checks {
+    display        : flex;
+    flex-direction : column;
+    gap            : 10px;
+  }
+
+  .vigia-inline-actions {
+    display     : flex;
+    flex-wrap   : wrap;
+    align-items : center;
+    gap         : 10px 14px;
+  }
+
+  .vigia-test-msg {
+    font-size   : 13px;
+    line-height : 1.4;
+    color       : var(--muted);
+  }
+
+  .vigia-test-msg.is-ok {
+    color : var(--c-mint);
+  }
+
+  .vigia-test-msg.is-err {
+    color : var(--c-coral);
+  }
+
+  .vigia-help {
+    padding       : 12px 14px;
+    border        : 1px solid var(--line);
+    border-radius : var(--r-md);
+    background    : color-mix(in oklab, var(--ink) 4%, transparent);
+    font-size     : 13px;
+    line-height   : 1.5;
+  }
+
+  .vigia-help summary {
+    cursor      : pointer;
+    font-weight : 500;
+    color       : var(--ink);
+  }
+
+  .vigia-help ol {
+    margin       : 10px 0 0;
+    padding-left : 18px;
+    color        : var(--muted);
+  }
+
+  .vigia-help li + li {
+    margin-top : 6px;
+  }
+
+  .vigia-help code {
+    font-family : var(--font-mono);
+    color       : var(--ink);
+  }
+
+  /* Google / Gmail Guided Connect (Brecha-style) */
+  .vigia-google-connected {
+    display         : flex;
+    flex-wrap       : wrap;
+    align-items     : center;
+    justify-content : space-between;
+    gap             : 10px;
+    padding         : 10px 14px;
+    border          : 1px solid color-mix(in oklab, var(--c-mint) 36%, transparent);
+    border-radius   : var(--r-md);
+    background      : color-mix(in oklab, var(--c-mint) 11%, transparent);
+  }
+
+  .vigia-google-connected__user {
+    display     : inline-flex;
+    align-items : center;
+    gap         : 8px;
+    color       : var(--c-mint);
+    font-size   : 13.5px;
+    font-weight : 500;
+  }
+
+  .vigia-google-connected__user::before {
+    content       : "";
+    width         : 8px;
+    height        : 8px;
+    border-radius : 50%;
+    background    : currentColor;
+  }
+
+  .vigia-google-cta {
+    display     : flex;
+    flex-wrap   : wrap;
+    align-items : center;
+    gap         : 12px 16px;
+  }
+
+  .btn--google {
+    background   : #ffffff;
+    color        : #1f1f1f;
+    border       : 1px solid color-mix(in oklab, var(--ink) 22%, transparent);
+    font-weight  : 500;
+    box-shadow   : 0 2px 10px -4px rgb(0 0 0 / .35);
+  }
+
+  .btn--google:hover {
+    background : #f4f4f4;
+  }
+
+  .btn--google .i--google {
+    width  : 18px;
+    height : 18px;
+    fill   : none;
+    stroke : none;
+  }
+
+  .vigia-wizard {
+    display        : flex;
+    flex-direction : column;
+    gap            : 14px;
+    padding        : 18px;
+    border         : 1px solid var(--line-strong);
+    border-radius  : var(--r-md);
+    background     : color-mix(in oklab, var(--ink) 4%, var(--surface));
+  }
+
+  .vigia-wizard__bar {
+    display    : flex;
+    gap        : 6px;
+    margin     : 0;
+    padding    : 0;
+    list-style : none;
+  }
+
+  .vigia-wizard__bar li {
+    flex          : 1;
+    height        : 6px;
+    border-radius : 999px;
+    background    : var(--line-strong);
+    transition    : background-color var(--dur) var(--ease);
+  }
+
+  .vigia-wizard__bar li.is-done {
+    background : var(--action);
+  }
+
+  .vigia-wizard__eyebrow {
+    margin         : 0;
+    color          : var(--muted);
+    font           : 500 11.5px/1 var(--font-mono);
+    letter-spacing : .06em;
+    text-transform : uppercase;
+  }
+
+  .vigia-wizard__title {
+    margin         : -4px 0 0;
+    font           : 500 17px/1.25 var(--font-display);
+    letter-spacing : -0.02em;
+    outline        : none;
+  }
+
+  .vigia-wizard__pane {
+    display        : flex;
+    flex-direction : column;
+    align-items    : flex-start;
+    gap            : 12px;
+  }
+
+  .vigia-wizard__pane .pgrid {
+    width : 100%;
+  }
+
+  .vigia-wizard__list {
+    margin       : 0;
+    padding-left : 18px;
+    font-size    : 13.5px;
+    line-height  : 1.55;
+    color        : var(--ink);
+  }
+
+  .vigia-wizard__list li + li {
+    margin-top : 6px;
+  }
+
+  .vigia-wizard__trouble {
+    width         : 100%;
+    padding       : 12px 14px;
+    border        : 1px solid color-mix(in oklab, var(--c-amber) 35%, transparent);
+    border-radius : var(--r-md);
+    background    : color-mix(in oklab, var(--c-amber) 10%, transparent);
+    color         : var(--c-amber);
+    font-size     : 12.5px;
+    line-height   : 1.5;
+  }
+
+  .vigia-wizard__trouble ul {
+    margin       : 6px 0 0;
+    padding-left : 18px;
+  }
+
+  .vigia-wizard__foot {
+    display     : flex;
+    flex-wrap   : wrap;
+    align-items : center;
+    gap         : 8px;
+    padding-top : 12px;
+    border-top  : 1px solid var(--line);
+  }
+
+  .vigia-adv-fields {
+    display        : flex;
+    flex-direction : column;
+    gap            : 12px;
+    margin-top     : 12px;
+  }
+
+  .vigia-panel-body {
+    flex            : 1 1 auto;
+    min-height      : 0;
+    overflow        : auto;
+    display         : flex;
+    flex-direction  : column;
+    gap             : 14px;
+    padding         : 14px 16px;
+    scrollbar-width : thin;
+  }
+
+  .vigia-meta {
+    font-size   : 12.5px;
+    line-height : 1.5;
+    color       : var(--muted);
+  }
+
+  .vigia-bg-box {
+    padding       : 12px 14px;
+    border        : 1px solid var(--line);
+    border-radius : var(--r-md);
+    background    : var(--surface);
+  }
+
+  .vigia-bg-box__head {
+    display         : flex;
+    align-items     : center;
+    justify-content : space-between;
+    gap             : 8px;
+    font-size       : 13px;
+  }
+
+  .vigia-bg-pill {
+    padding       : 2px 8px;
+    border        : 1px solid var(--line-strong);
+    border-radius : 999px;
+    color         : var(--muted);
+    font          : 500 11px/1.3 var(--font-mono);
+  }
+
+  .vigia-bg-pill.is-active {
+    border-color : color-mix(in oklab, #5fe0b4 45%, transparent);
+    background   : color-mix(in oklab, #5fe0b4 16%, transparent);
+    color        : #5fe0b4;
+  }
+
+  .vigia-bg-box__desc {
+    margin      : 6px 0 10px;
+    font-size   : 12.5px;
+    line-height : 1.45;
+    color       : var(--muted);
+  }
+
+  .vigia-bg-box__desc code {
+    font-family : var(--font-mono);
+    color       : var(--ink);
+  }
+
+  .vigia-bg-box__actions {
+    display   : flex;
+    flex-wrap : wrap;
+    gap       : 8px;
+  }
+
+  .vigia-alerts-head {
+    display         : flex;
+    align-items     : center;
+    justify-content : space-between;
+    font-size       : 13px;
+  }
+
+  .vigia-alerts {
+    display        : flex;
+    flex-direction : column;
+    gap            : 10px;
+  }
+
+  .vigia-empty {
+    margin    : 4px 0;
+    font-size : 13px;
+    color     : var(--muted);
+  }
+
+  .vigia-alert {
+    padding       : 12px 14px;
+    border        : 1px solid var(--line);
+    border-radius : var(--r-md);
+    background    : var(--surface);
+    display       : flex;
+    flex-direction: column;
+    gap           : 6px;
+  }
+
+  .vigia-alert__top {
+    display     : flex;
+    align-items : center;
+    gap         : 8px;
+    font-size   : 11.5px;
+  }
+
+  .vigia-urg {
+    padding        : 2px 7px;
+    border-radius  : 999px;
+    font           : 600 10.5px/1.2 var(--font-mono);
+    text-transform : uppercase;
+  }
+
+  .vigia-urg--high {
+    background : color-mix(in oklab, #ff8a80 20%, transparent);
+    color      : #ff8a80;
+  }
+
+  .vigia-urg--mid {
+    background : color-mix(in oklab, #f5c451 20%, transparent);
+    color      : #f5c451;
+  }
+
+  .vigia-urg--low {
+    background : color-mix(in oklab, #9fd0ff 18%, transparent);
+    color      : #9fd0ff;
+  }
+
+  .vigia-cat {
+    color          : var(--ink);
+    font           : 500 11.5px/1 var(--font-mono);
+    text-transform : capitalize;
+  }
+
+  .vigia-time {
+    margin-left          : auto;
+    color                : var(--muted);
+    font-variant-numeric : tabular-nums;
+  }
+
+  .vigia-alert__title {
+    margin      : 0;
+    font-size   : 13.5px;
+    font-weight : 500;
+    line-height : 1.35;
+    color       : var(--ink);
+  }
+
+  .vigia-alert__summary,
+  .vigia-alert__action {
+    margin      : 0;
+    font-size   : 12.5px;
+    line-height : 1.45;
+    color       : #d6d6d6;
+  }
+
+  .vigia-alert__action strong {
+    color : #dafa9c;
+  }
+
+  .vigia-alert__foot {
+    display         : flex;
+    align-items     : center;
+    justify-content : space-between;
+    gap             : 8px;
+    padding-top     : 6px;
+    border-top      : 1px solid var(--line);
+    font-size       : 11.5px;
+    color           : var(--muted);
+  }
+
+  .vigia-wa.is-sent {
+    color : #5fe0b4;
+  }
+
+  .vigia-wa.is-err {
+    color : #ff8a80;
+  }
+
+  .vigia-decisions {
+    display        : flex;
+    flex-direction : column;
+    gap            : 8px;
+    margin-top     : 10px;
+    max-height     : 240px;
+    overflow       : auto;
+  }
+
+  .vigia-dec {
+    padding       : 8px 10px;
+    border        : 1px solid var(--line);
+    border-radius : 8px;
+    background    : color-mix(in oklab, var(--ink) 3%, transparent);
+  }
+
+  .vigia-dec__head {
+    display     : flex;
+    align-items : center;
+    gap         : 8px;
+    font-size   : 12px;
+  }
+
+  .vigia-dec__tag {
+    flex          : none;
+    padding       : 2px 6px;
+    border-radius : 999px;
+    font          : 500 10.5px/1.2 var(--font-mono);
+    background    : color-mix(in oklab, var(--ink) 10%, transparent);
+    color         : var(--muted);
+  }
+
+  .vigia-dec__tag--notified {
+    background : color-mix(in oklab, #5fe0b4 18%, transparent);
+    color      : #5fe0b4;
+  }
+
+  .vigia-dec__tag--error {
+    background : color-mix(in oklab, #ff8a80 18%, transparent);
+    color      : #ff8a80;
+  }
+
+  .vigia-dec__sub {
+    min-width     : 0;
+    overflow      : hidden;
+    text-overflow : ellipsis;
+    white-space   : nowrap;
+    color         : var(--ink);
+    font-weight   : 500;
+  }
+
+  .vigia-dec__reason {
+    margin      : 4px 0 0;
+    font-size   : 11.5px;
+    line-height : 1.4;
+    color       : var(--muted);
+  }
+
   /* Toast, Scrim & Global Drop Overlay */
   .toast {
     position       : fixed;
@@ -2118,7 +2647,8 @@
     }
 
     .modes,
-    .pgrid {
+    .pgrid,
+    .pgrid--3 {
       grid-template-columns : minmax(0, 1fr);
     }
 

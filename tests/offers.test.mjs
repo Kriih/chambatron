@@ -104,7 +104,7 @@ test("offers.filterAndSortOffers filters by query, status, salary and sorts by s
       empresa          : "Beta",
       tipo_oportunidad : "Trabajo",
       jornada          : "Tiempo completo",
-      modalidad        : "Remoto",
+      modalidad        : "Híbrido",
       seniority        : "Junior",
       estado_academico : "Titulado",
       idioma_requerido : "Inglés intermedio",
@@ -112,13 +112,27 @@ test("offers.filterAndSortOffers filters by query, status, salary and sorts by s
       rango_salarial   : { max: 1800000, moneda: "CLP" },
       tags             : ["Go"],
     },
+    {
+      id               : "3",
+      cargo            : "Backend Java Dev",
+      empresa          : "Gamma",
+      tipo_oportunidad : "Trabajo",
+      jornada          : "Tiempo completo",
+      modalidad        : "Presencial",
+      seniority        : "Junior",
+      estado_academico : "Titulado",
+      idioma_requerido : "Inglés intermedio",
+      fuente           : "LinkedIn",
+      rango_salarial   : { max: 2000000, moneda: "CLP" },
+      tags             : ["Java"],
+    },
   ];
 
   const filters = {
     query           : "backend",
     tipo            : "Trabajo",
     jornada         : "",
-    modalidad       : "Remoto",
+    modalidad       : ["Remoto", "Híbrido"],
     seniority       : ["Junior"],
     estadoAcademico : [],
     idioma          : ["Inglés"],
@@ -132,6 +146,7 @@ test("offers.filterAndSortOffers filters by query, status, salary and sorts by s
   const trackingMap = {
     1 : { status: "Guardada", note: "" },
     2 : { status: "Guardada", note: "" },
+    3 : { status: "Guardada", note: "" },
   };
 
   const result = offers.filterAndSortOffers(sample, filters, id => trackingMap[id]);
@@ -188,7 +203,7 @@ test("v2 helpers format Spanish lists, closing countdowns, active filter counts 
       query           : "python",
       tipo            : "Trabajo",
       jornada         : "",
-      modalidad       : "Remoto",
+      modalidad       : ["Remoto", "Híbrido"],
       seniority       : ["Junior", "Práctica"],
       estadoAcademico : [],
       idioma          : ["Inglés"],
@@ -196,6 +211,47 @@ test("v2 helpers format Spanish lists, closing countdowns, active filter counts 
       minSalary       : 400000,
       tag             : "SQL",
     }),
-    8
+    9
   );
+});
+
+test("default view hides Postulada offers while keeping them in Postulada tab and counts", () => {
+  const sample = [
+    { id: "a", cargo: "Dev 1", empresa: "Co1", fecha_creacion: "2026-12-10" },
+    { id: "b", cargo: "Dev 2", empresa: "Co2", fecha_creacion: "2026-12-11" },
+    { id: "c", cargo: "Dev 3", empresa: "Co3", fecha_creacion: "2026-12-12" },
+  ];
+  const trackingMap = {
+    a : { status: "Nueva",     note: "" },
+    b : { status: "Guardada",  note: "" },
+    c : { status: "Postulada", note: "" },
+  };
+  const baseFilters = {
+    query           : "",
+    tipo            : "",
+    jornada         : "",
+    modalidad       : [],
+    seniority       : [],
+    estadoAcademico : [],
+    idioma          : [],
+    fuente          : "",
+    estado          : "",
+    minSalary       : 0,
+    tag             : "",
+    sort            : "recent",
+  };
+  const getTr = id => trackingMap[id];
+
+  const mainView = offers.filterAndSortOffers(sample, baseFilters, getTr);
+  assert.deepEqual(mainView.map(o => o.id), ["b", "a"]);
+
+  const sentTab = offers.filterAndSortOffers(sample, { ...baseFilters, estado: "Postulada" }, getTr);
+  assert.deepEqual(sentTab.map(o => o.id), ["c"]);
+
+  const allForCounts = offers.filterAndSortOffers(sample, { ...baseFilters, includeSent: true }, getTr);
+  const counts       = offers.countOffersByStatus(allForCounts, getTr);
+  assert.equal(counts[""], 2);
+  assert.equal(counts.Postulada, 1);
+  assert.equal(counts.Guardada, 1);
+  assert.equal(counts.Nueva, 1);
 });

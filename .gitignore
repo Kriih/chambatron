@@ -3,8 +3,11 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Preferencias y perfiles personales locales
+# Preferencias, perfiles y credenciales locales
 preferencias.json
+vigia.secretos.json
+vigia.config.json
+vigia.estado.json
 data/perfil.*.json
 
 # Lotes personales de búsqueda (mantener solo datos genéricos en Git)

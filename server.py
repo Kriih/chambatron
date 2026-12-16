@@ -12,6 +12,14 @@ Endpoints JSON expuestos:
   - POST /api/preferencias          -> guarda ../datos_personales/preferencias.json de forma atómica
   - GET  /api/data-files            -> lista los JSON de ofertas en ../datos_personales/ y data/
   - GET  /api/personal-data/<name>  -> sirve de forma segura un JSON de ofertas desde ../datos_personales/
+  - GET  /api/vigia                 -> lee configuración (sin secretos), estado y timer del vigía de correo
+  - POST /api/vigia/config          -> guarda configuración y credenciales (0600) del vigía de correo
+  - POST /api/vigia/run             -> ejecuta una revisión manual inmediata del correo
+  - POST /api/vigia/test            -> prueba IMAP, Gemini API o Discord (Webhook)
+  - POST /api/vigia/connect-gmail   -> prueba y guarda conexión de Gmail en solo lectura (flujo guiado)
+  - POST /api/vigia/disconnect-email -> desconecta y borra las credenciales de correo guardadas
+  - POST /api/vigia/systemd         -> instala o desinstala el timer systemd --user
+  - POST /api/vigia/clear-alerts    -> limpia el historial visual de alertas recientes
 """
 
 from __future__ import annotations
@@ -24,8 +32,11 @@ import json
 import os
 from pathlib import Path
 import socket
+import threading
 from typing import Any, override
 from urllib.parse import unquote
+
+import vigia
 # endregion Imports
 
 # region Configuration
@@ -200,7 +211,7 @@ def _is_offer_json_filename(name: str) -> bool:
         return False
     if name in {"empresas.json", "preferencias.json"}:
         return False
-    if name.startswith("perfil."):
+    if name.startswith(("perfil.", "vigia.")):
         return False
     return True
 
@@ -265,11 +276,64 @@ def parse_content_length(raw_value: str | None) -> int:
 # endregion File Helpers
 
 
+# region Vigía Background Scheduler
+class VigiaScheduler:
+    """Planificador en segundo plano que ejecuta el vigía cada N minutos mientras server.py vive."""
+
+    def __init__(self, personal_dir: Path) -> None:
+        self._paths       : vigia.VigiaPaths = vigia.VigiaPaths.from_personal_dir(personal_dir)
+        self._stop_event  : threading.Event  = threading.Event()
+        self._wake_event  : threading.Event  = threading.Event()
+        self._thread      : threading.Thread | None = None
+
+    def start(self) -> None:
+        if self._thread is not None and self._thread.is_alive():
+            return
+        self._stop_event.clear()
+        self._thread = threading.Thread(
+            target=self._run_loop,
+            name="chambatron-vigia-scheduler",
+            daemon=True,
+        )
+        self._thread.start()
+
+    def notify_config_changed(self) -> None:
+        self._wake_event.set()
+
+    def stop(self) -> None:
+        self._stop_event.set()
+        self._wake_event.set()
+        if self._thread is not None:
+            self._thread.join(timeout=3)
+            self._thread = None
+
+    def _run_loop(self) -> None:
+        while not self._stop_event.is_set():
+            cfg = vigia.load_config(self._paths)
+            if cfg.enabled:
+                try:
+                    summary = vigia.run_once(self._paths, force=False)
+                    if summary.notified or summary.errors:
+                        print(
+                            f"[Vigía] revisados={summary.unseen} relevantes={summary.relevant} "
+                            f"notificados={summary.notified} errores={len(summary.errors)}",
+                            flush=True,
+                        )
+                except Exception as exc:
+                    print(f"[Vigía] error inesperado en hilo de fondo: {exc}", flush=True)
+
+            wait_seconds = max(60, cfg.interval_minutes * 60)
+            self._wake_event.clear()
+            self._wake_event.wait(timeout=wait_seconds)
+# endregion Vigía Background Scheduler
+
+
 # region HTTP Server
 class ChambatronHandler(SimpleHTTPRequestHandler):
     """Manejador HTTP para archivos estáticos y endpoints JSON locales."""
 
-    config: ServerConfig = ServerConfig.from_env()
+    config    : ServerConfig          = ServerConfig.from_env()
+    scheduler : VigiaScheduler | None = None
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, directory=str(self.config.base_dir), **kwargs)
@@ -444,11 +508,161 @@ class ChambatronHandler(SimpleHTTPRequestHandler):
 
     def _read_json_request_body(self) -> dict[str, Any]:
         length = parse_content_length(self.headers.get("Content-Length"))
+        if length == 0:
+            return {}
         raw = self.rfile.read(length).decode("utf-8")
         parsed = json.loads(raw)
         if not isinstance(parsed, dict):
             raise TypeError("El cuerpo debe ser un objeto JSON.")
         return parsed
+
+    def _vigia_paths(self) -> vigia.VigiaPaths:
+        return vigia.VigiaPaths.from_personal_dir(self.config.personal_dir)
+
+    def _vigia_snapshot(self) -> dict[str, Any]:
+        paths = self._vigia_paths()
+        cfg = vigia.load_config(paths)
+        secrets = vigia.load_secrets(paths)
+        state = vigia.load_state(paths)
+        email_connected = bool(cfg.imap_user and secrets.imap_password)
+        return {
+            "ok"               : True,
+            "config"           : cfg.to_dict(),
+            "secrets"          : secrets.status_dict(),
+            "email_connected"  : email_connected,
+            "masked_imap_user" : vigia.mask_email(cfg.imap_user) if cfg.imap_user else "",
+            "state"            : state,
+            "systemd"          : vigia.get_systemd_status(paths, cfg.interval_minutes),
+            "models"           : list(vigia.SUPPORTED_GEMINI_MODELS),
+        }
+
+    def _handle_vigia_get(self) -> None:
+        try:
+            self._send_json(200, self._vigia_snapshot())
+        except Exception as exc:
+            self._send_json(500, {"ok": False, "error": str(exc)})
+
+    def _handle_vigia_save_config(self, parsed: Mapping[str, Any]) -> None:
+        paths = self._vigia_paths()
+        raw_cfg = parsed.get("config") if isinstance(parsed.get("config"), Mapping) else parsed
+        cfg = vigia.VigiaConfig.from_dict(raw_cfg)
+        vigia.save_config(paths, cfg)
+
+        raw_secrets = parsed.get("secrets")
+        if isinstance(raw_secrets, Mapping):
+            vigia.save_secrets(paths, raw_secrets)
+
+        if self.scheduler is not None:
+            self.scheduler.notify_config_changed()
+
+        snapshot = self._vigia_snapshot()
+        snapshot["message"] = "Configuración del Vigía guardada fuera del repositorio."
+        self._send_json(200, snapshot)
+
+    def _handle_vigia_run(self) -> None:
+        paths = self._vigia_paths()
+        summary = vigia.run_once(paths, force=True)
+        snapshot = self._vigia_snapshot()
+        snapshot["ok"] = summary.ok
+        snapshot["summary"] = summary.to_dict()
+        if summary.errors:
+            snapshot["error"] = "; ".join(summary.errors)
+        self._send_json(200 if summary.ok else 502, snapshot)
+
+    def _handle_vigia_test(self, parsed: Mapping[str, Any]) -> None:
+        target = str(parsed.get("target") or "").strip().lower()
+        paths = self._vigia_paths()
+        saved_cfg = vigia.load_config(paths)
+        saved_secrets = vigia.load_secrets(paths)
+
+        override_cfg = parsed.get("config")
+        cfg = (
+            vigia.VigiaConfig.from_dict({**saved_cfg.to_dict(), **override_cfg})
+            if isinstance(override_cfg, Mapping)
+            else saved_cfg
+        )
+        override_secrets = parsed.get("secrets") if isinstance(parsed.get("secrets"), Mapping) else {}
+        imap_pw = str(override_secrets.get("imap_password") or "").strip() or saved_secrets.imap_password
+        gemini_key = str(override_secrets.get("gemini_api_key") or "").strip() or saved_secrets.gemini_api_key
+        discord_url = str(override_secrets.get("discord_webhook_url") or "").strip() or saved_secrets.discord_webhook_url
+
+        try:
+            if target == "imap":
+                result = vigia.test_imap_connection(cfg, imap_pw)
+            elif target == "gemini":
+                result = vigia.test_gemini_connection(cfg, gemini_key)
+            elif target == "discord":
+                result = vigia.send_discord_test_message(
+                    discord_url,
+                    mention=cfg.discord_mention,
+                )
+            else:
+                self._send_json(400, {"ok": False, "error": "Objetivo de prueba inválido (usa imap, gemini o discord)."})
+                return
+        except vigia.VigiaError as exc:
+            self._send_json(400, {"ok": False, "error": str(exc)})
+            return
+        except Exception as exc:
+            self._send_json(500, {"ok": False, "error": str(exc)})
+            return
+
+        self._send_json(200, result)
+
+    def _handle_vigia_systemd(self, parsed: Mapping[str, Any]) -> None:
+        action = str(parsed.get("action") or "").strip().lower()
+        paths = self._vigia_paths()
+        cfg = vigia.load_config(paths)
+        if action == "install":
+            result = vigia.install_systemd_timer(paths, cfg.interval_minutes)
+        elif action == "uninstall":
+            result = vigia.uninstall_systemd_timer(paths)
+        else:
+            self._send_json(400, {"ok": False, "error": "Acción inválida (usa install o uninstall)."})
+            return
+        self._send_json(200, result)
+
+    def _handle_vigia_clear_alerts(self) -> None:
+        paths = self._vigia_paths()
+        state = vigia.load_state(paths)
+        state["recent_alerts"] = []
+        state["recent_decisions"] = []
+        vigia.save_state(paths, state)
+        self._send_json(200, self._vigia_snapshot())
+
+    def _handle_vigia_reevaluate(self) -> None:
+        paths = self._vigia_paths()
+        vigia.reset_seen_preserving_notified(paths)
+        summary = vigia.run_once(paths, force=True)
+        snapshot = self._vigia_snapshot()
+        snapshot["ok"] = summary.ok
+        snapshot["summary"] = summary.to_dict()
+        if summary.errors:
+            snapshot["error"] = "; ".join(summary.errors)
+        self._send_json(200 if summary.ok else 502, snapshot)
+
+    def _handle_vigia_connect_gmail(self, parsed: Mapping[str, Any]) -> None:
+        email_addr = str(parsed.get("email") or "").strip()
+        app_password = str(parsed.get("app_password") or "")
+        paths = self._vigia_paths()
+        try:
+            result = vigia.connect_gmail(paths, email_addr, app_password)
+        except vigia.VigiaError as exc:
+            self._send_json(400, {"ok": False, "error": str(exc)})
+            return
+        if self.scheduler is not None:
+            self.scheduler.notify_config_changed()
+        snapshot = self._vigia_snapshot()
+        snapshot["message"] = result["message"]
+        self._send_json(200, snapshot)
+
+    def _handle_vigia_disconnect_email(self) -> None:
+        paths = self._vigia_paths()
+        result = vigia.disconnect_email(paths)
+        if self.scheduler is not None:
+            self.scheduler.notify_config_changed()
+        snapshot = self._vigia_snapshot()
+        snapshot["message"] = result["message"]
+        self._send_json(200, snapshot)
 
     @override
     def do_GET(self) -> None:
@@ -466,6 +680,9 @@ class ChambatronHandler(SimpleHTTPRequestHandler):
         if route == "/api/data-files":
             self._handle_data_files()
             return
+        if route == "/api/vigia":
+            self._handle_vigia_get()
+            return
         if route.startswith(PERSONAL_DATA_PREFIX):
             self._handle_personal_data_file(route[len(PERSONAL_DATA_PREFIX):])
             return
@@ -475,7 +692,18 @@ class ChambatronHandler(SimpleHTTPRequestHandler):
     @override
     def do_POST(self) -> None:
         route = self.path.split("?", 1)[0]
-        if route != "/api/preferencias":
+        allowed_post_routes = {
+            "/api/preferencias",
+            "/api/vigia/config",
+            "/api/vigia/run",
+            "/api/vigia/reevaluate",
+            "/api/vigia/test",
+            "/api/vigia/connect-gmail",
+            "/api/vigia/disconnect-email",
+            "/api/vigia/systemd",
+            "/api/vigia/clear-alerts",
+        }
+        if route not in allowed_post_routes:
             self._send_json(
                 404,
                 {
@@ -487,7 +715,41 @@ class ChambatronHandler(SimpleHTTPRequestHandler):
 
         try:
             parsed = self._read_json_request_body()
-            write_json_atomic(self.config.prefs_file, parsed)
+            if route == "/api/preferencias":
+                write_json_atomic(self.config.prefs_file, parsed)
+                self._send_json(
+                    200,
+                    {
+                        "ok"   : True,
+                        "file" : self.config.prefs_file.name,
+                        "path" : str(self.config.prefs_file),
+                    },
+                )
+                return
+            if route == "/api/vigia/config":
+                self._handle_vigia_save_config(parsed)
+                return
+            if route == "/api/vigia/run":
+                self._handle_vigia_run()
+                return
+            if route == "/api/vigia/reevaluate":
+                self._handle_vigia_reevaluate()
+                return
+            if route == "/api/vigia/test":
+                self._handle_vigia_test(parsed)
+                return
+            if route == "/api/vigia/connect-gmail":
+                self._handle_vigia_connect_gmail(parsed)
+                return
+            if route == "/api/vigia/disconnect-email":
+                self._handle_vigia_disconnect_email()
+                return
+            if route == "/api/vigia/systemd":
+                self._handle_vigia_systemd(parsed)
+                return
+            if route == "/api/vigia/clear-alerts":
+                self._handle_vigia_clear_alerts()
+                return
         except (json.JSONDecodeError, UnicodeDecodeError):
             self._send_json(
                 400,
@@ -516,19 +778,20 @@ class ChambatronHandler(SimpleHTTPRequestHandler):
             )
             return
 
-        self._send_json(
-            200,
-            {
-                "ok"   : True,
-                "file" : self.config.prefs_file.name,
-                "path" : str(self.config.prefs_file),
-            },
-        )
 
-
-def create_handler_class(config: ServerConfig) -> type[ChambatronHandler]:
+def create_handler_class(
+    config    : ServerConfig,
+    scheduler : VigiaScheduler | None = None,
+) -> type[ChambatronHandler]:
     """Crea una subclase del manejador vinculada a una configuración específica."""
-    return type("ConfiguredChambatronHandler", (ChambatronHandler,), {"config": config})
+    return type(
+        "ConfiguredChambatronHandler",
+        (ChambatronHandler,),
+        {
+            "config"    : config,
+            "scheduler" : scheduler,
+        },
+    )
 
 
 class ReusableHTTPServer(ThreadingHTTPServer):
@@ -551,13 +814,21 @@ class ReusableHTTPServer(ThreadingHTTPServer):
         super().__init__(sockaddr, handler_cls)
 
 
-def run_server(config: ServerConfig | None = None) -> None:
+def run_server(
+    config           : ServerConfig | None = None,
+    enable_scheduler : bool                = True,
+) -> None:
     """Inicia el servidor local asegurando antes la carpeta externa de datos personales."""
     active_config = config or ServerConfig.from_env()
     created = ensure_personal_data_dir(active_config)
     status_note = "creada automáticamente" if created else "detectada"
 
-    handler_cls = create_handler_class(active_config)
+    scheduler: VigiaScheduler | None = None
+    if enable_scheduler and os.environ.get("CHAMBATRON_DISABLE_SCHEDULER", "") != "1":
+        scheduler = VigiaScheduler(active_config.personal_dir)
+        scheduler.start()
+
+    handler_cls = create_handler_class(active_config, scheduler=scheduler)
     server = ReusableHTTPServer((active_config.host, active_config.port), handler_cls)
     print(
         f"El Chambatron corriendo en http://{active_config.host}:{active_config.port}/ "
@@ -569,6 +840,8 @@ def run_server(config: ServerConfig | None = None) -> None:
     except KeyboardInterrupt:
         pass
     finally:
+        if scheduler is not None:
+            scheduler.stop()
         server.server_close()
 # endregion HTTP Server
 

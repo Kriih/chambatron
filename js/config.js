@@ -5,7 +5,7 @@
   const ns = (globalThis.Chambatron = globalThis.Chambatron || {});
 
   const STORAGE = Object.freeze({
-    OFFERS            : "chambatron_offers_v6",
+    OFFERS            : "chambatron_offers_v7",
     OFFERS_INTL       : "chambatron_offers_intl_v1",
     SEED_VERSION      : "chambatron_seed_v1",
     SEED_INTL_VERSION : "chambatron_seed_intl_v1",

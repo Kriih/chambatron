@@ -31,13 +31,15 @@ Load the matching specialist skill whenever its surface is touched:
 
 | Path | Responsibility |
 | :--- | :--- |
-| `server.py` | Servidor HTTP local sin dependencias, archivos estáticos y API JSON (`/api/preferencias`, `/api/empresas`, `/api/data-files`). |
+| `server.py` | Servidor HTTP local sin dependencias, archivos estáticos, planificador de fondo y API JSON (`/api/preferencias`, `/api/empresas`, `/api/data-files`, `/api/vigia*`). |
+| `vigia.py` | Vigía de correo sin dependencias: Gmail IMAP solo lectura, pre-filtro local, Gemini Interactions API, Discord Webhook y timer `systemd --user`. |
 | `js/config.js` | Constantes, llaves de `localStorage`, fuentes conocidas, tipos de cambio y configuraciones por defecto. |
 | `js/utils.js` | Utilidades puras compartidas (HTML escaping, URLs seguras, CSV, descargas JSON, portapapeles). |
 | `js/offers.js` | Lógica pura de dominio (campos faltantes, salarios CLP, empresas, normalización, merge, filtros y orden). |
 | `js/state.js` | Estado centralizado de la aplicación, persistencia en `localStorage` y carga de empresas. |
 | `js/ui.js` | Caché de elementos DOM y renderizado de tema, toast, filtros, grilla de tarjetas y modal de detalle. |
 | `js/preferences.js` | Vista de preferencias, sincronización de formulario y persistencia de `preferencias.json`. |
+| `js/vigia.js` | Vista Vigía: conexión guiada con Google/Gmail, Gemini API, Discord Webhook, pruebas en vivo, control de `systemd` e historial de alertas. |
 | `js/importer.js` | Modal de importación, lectura de `data/`, drag & drop global y exportación de backups JSON. |
 | `app.js` | Punto de entrada fino que conecta eventos, navegación entre vistas y arranque de la app. |
 | `styles.css` | Hojas de estilo organizadas en `@layer tokens, base, components, overrides;`. |

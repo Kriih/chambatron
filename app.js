@@ -8,6 +8,7 @@
     store,
     ui,
     preferences,
+    vigia,
     importer,
     utils,
   } = globalThis.Chambatron;
@@ -95,8 +96,8 @@
 
     bindSingleFilterGroup(el.tipoSegmented, "tipo");
     bindSingleFilterGroup(el.jornadaSegmented, "jornada");
-    bindSingleFilterGroup(el.modalidadGroup, "modalidad");
 
+    bindMultiFilterGroup(el.modalidadGroup, "modalidad");
     bindMultiFilterGroup(el.filterSeniority, "seniority");
     bindMultiFilterGroup(el.filterEstadoAcademico, "estadoAcademico");
     bindMultiFilterGroup(el.filterIdioma, "idioma");
@@ -175,15 +176,18 @@
   function viewFromHash() {
     if (window.location.hash === "#internacional") return "international";
     if (window.location.hash === "#preferencias") return "preferences";
+    if (window.location.hash === "#vigia") return "vigia";
     return "offers";
   }
 
   function switchView(view, { pushHash = true } = {}) {
     state.activeView = view;
     const isPrefs = view === "preferences";
-    const isIntl = view === "international";
+    const isVigia = view === "vigia";
+    const isIntl  = view === "international";
+    const isOffersView = !isPrefs && !isVigia;
 
-    if (!isPrefs) {
+    if (isOffersView) {
       const nextScope = isIntl ? "international" : "local";
       if (state.activeScope !== nextScope) {
         state.activeScope = nextScope;
@@ -192,27 +196,33 @@
       }
     }
 
-    el.offersView.hidden = isPrefs;
+    el.offersView.hidden = !isOffersView;
     el.preferencesView.hidden = !isPrefs;
+    if (el.vigiaView) el.vigiaView.hidden = !isVigia;
+
     el.tabOffersBtn.setAttribute("aria-selected", String(view === "offers"));
     el.tabIntlBtn.setAttribute("aria-selected", String(isIntl));
     el.tabPrefsBtn.setAttribute("aria-selected", String(isPrefs));
-    el.resetBtn.disabled = isPrefs;
-    el.exportBtn.disabled = isPrefs;
+    if (el.tabVigiaBtn) el.tabVigiaBtn.setAttribute("aria-selected", String(isVigia));
+    el.resetBtn.disabled = !isOffersView;
+    el.exportBtn.disabled = !isOffersView;
 
-    if (!isPrefs) {
+    if (isOffersView) {
       el.offersView.classList.remove("is-entering");
       void el.offersView.offsetWidth;
       el.offersView.classList.add("is-entering");
       render();
       clearTimeout(enterTimer);
       enterTimer = setTimeout(() => el.offersView.classList.remove("is-entering"), 1200);
+    } else if (isVigia && vigia) {
+      vigia.loadVigia();
     }
 
     const hashMap = {
       offers        : "#ofertas",
       international : "#internacional",
       preferences   : "#preferencias",
+      vigia         : "#vigia",
     };
     const nextHash = hashMap[view] || "#ofertas";
     if (pushHash && window.location.hash !== nextHash) {
@@ -267,11 +277,31 @@
         return;
       }
 
+      if (event.target.closest("#detailSentBtn") && state.activeOfferId) {
+        const currentStatus = store.getTracking(state.activeOfferId).status;
+        const nextStatus    = currentStatus === "Postulada" ? "Nueva" : "Postulada";
+        store.updateTracking(state.activeOfferId, { status: nextStatus });
+        store.persist();
+        ui.syncDetailSentButton(nextStatus);
+        el.detailModal.querySelectorAll("[data-set-status]").forEach(btn => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.setStatus === nextStatus));
+        });
+        ui.renderOverview();
+        ui.renderGrid();
+        ui.showToast(
+          nextStatus === "Postulada"
+            ? "Oferta movida a Postulada."
+            : "Oferta devuelta a pendientes."
+        );
+        return;
+      }
+
       const statusBtn = event.target.closest("[data-set-status]");
       if (statusBtn && state.activeOfferId) {
         const nextStatus = statusBtn.dataset.setStatus;
         store.updateTracking(state.activeOfferId, { status: nextStatus });
         store.persist();
+        ui.syncDetailSentButton(nextStatus);
         el.detailModal.querySelectorAll("[data-set-status]").forEach(btn => {
           btn.setAttribute("aria-pressed", String(btn === statusBtn));
         });
@@ -318,21 +348,40 @@
       switchView("offers");
     });
 
+    function toggleQuickStatus(id, targetStatus, attrName, onMsg, offMsg) {
+      const currentStatus = store.getTracking(id).status;
+      const nextStatus    = currentStatus === targetStatus ? "Nueva" : targetStatus;
+      store.updateTracking(id, { status: nextStatus });
+      store.persist();
+      ui.renderOverview();
+      ui.renderGrid();
+      ui.showToast(nextStatus === targetStatus ? onMsg : offMsg);
+      const restoredBtn = document.querySelector(`[${attrName}="${CSS.escape(id)}"]`);
+      if (restoredBtn) restoredBtn.focus({ preventScroll: true });
+    }
+
     el.cardGrid.addEventListener("click", event => {
       const saveBtn = event.target.closest("[data-save]");
       if (saveBtn) {
-        const id = saveBtn.dataset.save;
-        const currentStatus = store.getTracking(id).status;
-        const nextStatus = currentStatus === "Guardada" ? "Nueva" : "Guardada";
-        store.updateTracking(id, { status: nextStatus });
-        store.persist();
-        ui.renderOverview();
-        ui.renderGrid();
-        ui.showToast(
-          nextStatus === "Guardada" ? "Oferta guardada." : "Oferta quitada de guardadas."
+        toggleQuickStatus(
+          saveBtn.dataset.save,
+          "Guardada",
+          "data-save",
+          "Oferta guardada.",
+          "Oferta quitada de guardadas."
         );
-        const restoredBtn = document.querySelector(`[data-save="${CSS.escape(id)}"]`);
-        if (restoredBtn) restoredBtn.focus({ preventScroll: true });
+        return;
+      }
+
+      const sentBtn = event.target.closest("[data-sent]");
+      if (sentBtn) {
+        toggleQuickStatus(
+          sentBtn.dataset.sent,
+          "Postulada",
+          "data-sent",
+          "Oferta movida a Postulada.",
+          "Oferta devuelta a pendientes."
+        );
         return;
       }
 
@@ -346,7 +395,7 @@
 
     el.resetBtn.addEventListener("click", handleResetOffers);
 
-    const viewTabs = [el.tabOffersBtn, el.tabIntlBtn, el.tabPrefsBtn];
+    const viewTabs = [el.tabOffersBtn, el.tabIntlBtn, el.tabPrefsBtn, el.tabVigiaBtn].filter(Boolean);
     viewTabs.forEach(tab => {
       tab.addEventListener("click", () => switchView(tab.dataset.view));
     });
@@ -369,7 +418,8 @@
         event.key === "/" &&
         !event.target.closest("input, textarea, select, [contenteditable]") &&
         !document.querySelector("dialog[open]") &&
-        state.activeView !== "preferences"
+        state.activeView !== "preferences" &&
+        state.activeView !== "vigia"
       ) {
         event.preventDefault();
         if (window.matchMedia("(max-width: 1023px)").matches) {
@@ -395,6 +445,7 @@
   bindDetailDialogEvents();
   bindGlobalEvents();
   preferences.bindPreferencesEvents();
+  if (vigia) vigia.bindVigiaEvents();
   importer.bindImportExportEvents({
     onImported : targetScope => {
       switchView(targetScope === "international" ? "international" : "offers");
@@ -408,6 +459,7 @@
   store.loadExternalOffers(render);
   store.loadCompanies(renderActiveDetail);
   preferences.loadSavedPreferences();
+  if (vigia) vigia.loadVigia();
 
   const initialView = viewFromHash();
   if (initialView === "offers") {

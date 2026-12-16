@@ -291,7 +291,12 @@
   function matchesFilters(offer, filters, tracking, query) {
     if (filters.tipo && offer.tipo_oportunidad !== filters.tipo) return false;
     if (filters.jornada && offer.jornada !== filters.jornada) return false;
-    if (filters.modalidad && offer.modalidad !== filters.modalidad) return false;
+    const modalidades = Array.isArray(filters.modalidad)
+      ? filters.modalidad
+      : filters.modalidad
+        ? [filters.modalidad]
+        : [];
+    if (modalidades.length > 0 && !modalidades.includes(offer.modalidad)) return false;
     if (filters.seniority.length > 0 && !filters.seniority.includes(offer.seniority)) return false;
     if (
       filters.estadoAcademico.length > 0 &&
@@ -308,7 +313,11 @@
       return false;
     }
     if (filters.fuente && offer.fuente !== filters.fuente) return false;
-    if (filters.estado && tracking.status !== filters.estado) return false;
+    if (filters.estado) {
+      if (tracking.status !== filters.estado) return false;
+    } else if (!filters.includeSent && tracking.status === "Postulada") {
+      return false;
+    }
     if (filters.minSalary > 0 && salaryClpApprox(offer) < filters.minSalary) return false;
     if (filters.tag && !(offer.tags || []).includes(filters.tag)) return false;
     if (query && !buildSearchHaystack(offer).includes(query)) return false;
@@ -335,11 +344,16 @@
   }
 
   function getActiveFilterCount(filters) {
+    const modalidadCount = Array.isArray(filters.modalidad)
+      ? filters.modalidad.length
+      : filters.modalidad
+        ? 1
+        : 0;
     return (
       (filters.query ? 1 : 0) +
       (filters.tipo ? 1 : 0) +
       (filters.jornada ? 1 : 0) +
-      (filters.modalidad ? 1 : 0) +
+      modalidadCount +
       (filters.seniority?.length || 0) +
       (filters.estadoAcademico?.length || 0) +
       (filters.idioma?.length || 0) +
@@ -354,13 +368,14 @@
   }
 
   function countOffersByStatus(offers, getTrackingFn) {
-    const counts = { "" : offers.length };
+    const counts = { "" : 0 };
     config.STATUSES.forEach(status => {
       counts[status] = 0;
     });
     offers.forEach(offer => {
       const st = getTrackingFn(offer.id).status;
       if (counts[st] !== undefined) counts[st]++;
+      if (st !== "Postulada") counts[""]++;
     });
     return counts;
   }

@@ -11,6 +11,7 @@
     tabOffersBtn          : document.getElementById("tabOffersBtn"),
     tabIntlBtn            : document.getElementById("tabIntlBtn"),
     tabPrefsBtn           : document.getElementById("tabPrefsBtn"),
+    tabVigiaBtn           : document.getElementById("tabVigiaBtn"),
     themeToggleBtn        : document.getElementById("themeToggleBtn"),
     resetBtn              : document.getElementById("resetBtn"),
     exportBtn             : document.getElementById("exportBtn"),
@@ -47,6 +48,7 @@
     emptyText             : document.getElementById("emptyText"),
     emptyActionBtn        : document.getElementById("emptyActionBtn"),
     preferencesView       : document.getElementById("preferencesView"),
+    vigiaView             : document.getElementById("vigiaView"),
     prefsForm             : document.getElementById("prefsForm"),
     prefNombre            : document.getElementById("prefNombre"),
     prefCvRef             : document.getElementById("prefCvRef"),
@@ -73,6 +75,7 @@
     clearPrefsBtn         : document.getElementById("clearPrefsBtn"),
     detailModal           : document.getElementById("detailModal"),
     detailEyebrow         : document.getElementById("detailEyebrow"),
+    detailSentBtn         : document.getElementById("detailSentBtn"),
     detailTitle           : document.getElementById("detailTitle"),
     detailBody            : document.getElementById("detailBody"),
     closeDetailBtn        : document.getElementById("closeDetailBtn"),
@@ -200,7 +203,7 @@
 
     el.statusTabs.innerHTML = tabs
       .map(st => {
-        const label = st || "Todas";
+        const label = st || "Pendientes";
         const active = state.filters.estado === st;
         return `<button type="button" class="pipe" data-st="${utils.esc(st)}" data-estado="${utils.esc(st)}" aria-pressed="${active}">${utils.esc(label)}<span class="n">${counts[st] || 0}</span></button>`;
       })
@@ -230,7 +233,7 @@
     if (f.query) pushChip(`“${f.query}”`, "query");
     if (f.tipo) pushChip(f.tipo, "tipo");
     if (f.jornada) pushChip(f.jornada, "jornada");
-    if (f.modalidad) pushChip(f.modalidad, "modalidad");
+    f.modalidad.forEach(v => pushChip(v, "modalidad", v));
     f.seniority.forEach(v => pushChip(v, "seniority", v));
     f.estadoAcademico.forEach(v => pushChip(v, "estadoAcademico", v));
     f.idioma.forEach(v => pushChip(v, "idioma", v));
@@ -260,7 +263,7 @@
     if (el.searchInput.value !== f.query) el.searchInput.value = f.query;
     syncSingle(el.tipoSegmented, f.tipo);
     syncSingle(el.jornadaSegmented, f.jornada);
-    syncSingle(el.modalidadGroup, f.modalidad);
+    syncMulti(el.modalidadGroup, f.modalidad);
     syncMulti(el.filterSeniority, f.seniority);
     syncMulti(el.filterEstadoAcademico, f.estadoAcademico);
     syncMulti(el.filterIdioma, f.idioma);
@@ -282,7 +285,8 @@
     const salaryMissing = offerDomain.isSalaryMissing(offer);
     const closingInfo = offerDomain.getClosingInfo(offer);
     const createdDate = offerDomain.getCreatedDate(offer);
-    const saved = tracking.status === "Guardada";
+    const saved       = tracking.status === "Guardada";
+    const sent        = tracking.status === "Postulada";
     const meta = [
       offer.tipo_oportunidad,
       offer.jornada,
@@ -311,9 +315,26 @@
         <div class="of__foot">
           <span>${createdDate ? `Creada el ${esc(formatDateEs(createdDate))}` : ""}</span>
           <span class="${closingInfo.cls}">${esc(closingInfo.text)}</span>
-          <button type="button" class="save" data-save="${esc(offer.id)}" aria-pressed="${saved}" aria-label="${saved ? "Quitar de guardadas" : "Guardar oferta"}: ${esc(offer.cargo)}">
-            ${icon("bookmark")}${saved ? "Guardada" : "Guardar"}
-          </button>
+          <div class="of__actions">
+            <button
+              type="button"
+              class="save"
+              data-save="${esc(offer.id)}"
+              aria-pressed="${saved}"
+              aria-label="${saved ? "Quitar de guardadas" : "Guardar oferta"}: ${esc(offer.cargo)}"
+            >
+              ${icon("bookmark")}${saved ? "Guardada" : "Guardar"}
+            </button>
+            <button
+              type="button"
+              class="save save--sent"
+              data-sent="${esc(offer.id)}"
+              aria-pressed="${sent}"
+              aria-label="${sent ? "Quitar marca de enviada" : "Marcar como enviada"}: ${esc(offer.cargo)}"
+            >
+              ${icon("send")}${sent ? "Enviada" : "Enviado"}
+            </button>
+          </div>
         </div>
       </article>
     `;
@@ -321,8 +342,12 @@
 
   function renderGrid() {
     const { state } = store;
-    const allOffers = store.getOffers();
-    const baseFilters = { ...state.filters, estado: "" };
+    const allOffers   = store.getOffers();
+    const baseFilters = {
+      ...state.filters,
+      estado      : "",
+      includeSent : true,
+    };
     const filteredBase = offerDomain.filterAndSortOffers(
       allOffers,
       baseFilters,
@@ -338,19 +363,32 @@
     el.cardGrid.innerHTML = list.map(buildOfferCardHtml).join("");
     el.emptyState.hidden = list.length > 0;
 
+    const sentTotal    = allOffers.filter(o => store.getTracking(o.id).status === "Postulada").length;
+    const pendingTotal = allOffers.length - sentTotal;
+
     if (list.length === 0) {
-      const noneLoaded = allOffers.length === 0;
+      const noneLoaded  = allOffers.length === 0;
+      const allAreSent  = !noneLoaded && state.filters.estado === "" && pendingTotal === 0;
       el.emptyTitle.textContent = noneLoaded
         ? "Todavía no hay ofertas aquí"
-        : "Ninguna oferta coincide";
+        : allAreSent
+          ? "No te quedan ofertas pendientes"
+          : "Ninguna oferta coincide";
       el.emptyText.textContent = noneLoaded
         ? "Adjunta el JSON que te entregó tu agente de IA para verlas en esta lista."
-        : "Prueba con menos filtros, otro estado o una palabra distinta.";
+        : allAreSent
+          ? `Ya marcaste ${sentTotal} ${sentTotal === 1 ? "oferta como enviada" : "ofertas como enviadas"}. Puedes revisarlas en la pestaña Postulada.`
+          : "Prueba con menos filtros, otro estado o una palabra distinta.";
       el.emptyActionBtn.textContent = noneLoaded ? "Adjuntar JSON" : "Limpiar filtros";
       el.emptyActionBtn.dataset.action = noneLoaded ? "import" : "clear";
     }
 
-    el.resultsCount.innerHTML = `<strong>${list.length}</strong> de ${allOffers.length} ${allOffers.length === 1 ? "oferta" : "ofertas"}`;
+    if (state.filters.estado === "" && sentTotal > 0) {
+      const sentLabel = `${sentTotal} ${sentTotal === 1 ? "enviada" : "enviadas"}`;
+      el.resultsCount.innerHTML = `<strong>${list.length}</strong> de ${pendingTotal} pendientes · ${sentLabel}`;
+    } else {
+      el.resultsCount.innerHTML = `<strong>${list.length}</strong> de ${allOffers.length} ${allOffers.length === 1 ? "oferta" : "ofertas"}`;
+    }
     el.filtersDoneBtn.textContent = `Ver ${list.length} ${list.length === 1 ? "oferta" : "ofertas"}`;
     renderActiveChips();
     syncFilterControls();
@@ -379,9 +417,19 @@
     `;
   }
 
+  function syncDetailSentButton(status) {
+    if (!el.detailSentBtn) return;
+    const isSent = status === "Postulada";
+    const label  = isSent ? "Quitar marca de enviada" : "Marcar como enviada";
+    el.detailSentBtn.setAttribute("aria-pressed", String(isSent));
+    el.detailSentBtn.setAttribute("aria-label", label);
+    el.detailSentBtn.title = label;
+  }
+
   function renderDetailModal(offer) {
     const { esc, safeUrl, isUnsetText, formatDateEs, listJoinEs } = utils;
     const tracking = store.getTracking(offer.id);
+    syncDetailSentButton(tracking.status);
     const company = store.findCompanyReview(offer.empresa);
     const missing = offerDomain.getMissingFields(offer);
     const salaryMissing = offerDomain.isSalaryMissing(offer);
@@ -471,6 +519,7 @@
     renderSkillCloud,
     renderActiveChips,
     syncFilterControls,
+    syncDetailSentButton,
     renderGrid,
     renderDetailModal,
   });
